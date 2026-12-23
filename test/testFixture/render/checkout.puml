@@ -1,0 +1,69 @@
+@startuml checkout
+title 订单结算  /  Checkout & Recovery
+hide footbox
+autonumber 1 1 "<b>[00]</b>"
+skinparam responseMessageBelowArrow true
+actor 买家 as User
+box "交易域" #E6F2FF
+boundary "Web API" as API
+control "订单服务" as Orders
+database "Orders + Outbox" as DB
+end box
+box "履约域" #E3F6EF
+participant "库存服务" as Stock
+participant "支付网关" as Pay
+queue "事件总线" as Bus
+end box
+participant "通知服务" as Mail
+
+User -> API ++ : 提交订单
+API -> Orders ++ : POST /orders\nIdempotency-Key = K42
+Orders -> DB : 查询 K42
+break 已有订单
+  DB --> Orders : 原订单号
+  Orders --> API : 200 OK
+  API --> User : 查看已有订单
+end
+Orders -> DB : 写入待确认订单
+par 锁定库存
+  Orders -> Stock ++ : reserve(sku, qty, ttl=90s)
+  Stock --> Orders -- : reservationId / 缺货
+else 冻结资金
+  Orders -> Pay ++ : authorize(K42, ¥1,280.00)
+  Pay --> Orders -- : authId / 拒绝
+end
+
+alt 两项均成功
+  group 本地事务
+    Orders -> DB : UPDATE orders SET status = 'CONFIRMED'
+    Orders -> DB : INSERT INTO outbox (event_id, payload)
+    DB --> Orders : COMMIT
+  end
+  Orders --> API : 201 Created
+else 任一失败
+  opt 已锁库存
+    Orders -> Stock : release(reservationId)
+  end
+  opt 已冻结资金
+    Orders -> Pay : void(authId)
+  end
+  Orders -> DB : 标记订单已取消
+  Orders --> API : 409 Conflict
+end
+deactivate Orders
+API --> User -- : 返回结算结果
+
+== 异步投递 ==
+loop 每条待发送事件，直到收到 ACK
+  Orders -> DB : 读取未发送记录
+  Orders ->> Bus : OrderConfirmed(eventId)
+  Bus --> Orders : ACK
+  Orders -> DB : 标记已发送
+end
+Bus ->> Mail : OrderConfirmed
+note over Bus, Mail #FFF1CC
+  **至少一次投递**
+  按 eventId 去重，避免重复发送邮件。
+end note
+Mail ->> User : 订单确认邮件
+@enduml

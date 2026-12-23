@@ -1,0 +1,47 @@
+@startuml topology
+' 调整分片数，测试大图缩放与重新渲染。
+!$shards = 6
+title 多分片事件处理  /  $shards Shards
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam nodesep 24
+skinparam ranksep 42
+cloud "客户端 / SDK" as Clients
+node "接入层" #E6F2FF {
+  [API Gateway] as Gateway
+  [分片路由] as Router
+  database "路由表" as Registry
+  Gateway --> Router : tenant_id
+  Router ..> Registry : lookup
+}
+Clients --> Gateway : HTTPS
+queue "重试队列" as Retry #FFF1CC
+database "审计日志" as Audit
+!$i = 1
+!while $i <= $shards
+  node "Shard $i" as Shard$i #EFF6FF {
+    queue "events.$i" as Topic$i
+    node "消费组 $i" as Group$i #E3F6EF {
+      [Worker A] as A$i
+      [Worker B] as B$i
+    }
+    database "Primary $i" as Primary$i
+    database "Replica $i" as Replica$i
+    [Outbox $i] as Outbox$i
+    Topic$i --> A$i
+    Topic$i --> B$i
+    A$i --> Primary$i
+    B$i --> Primary$i
+    Primary$i --> Replica$i : WAL
+    Primary$i --> Outbox$i : CDC
+  }
+  Router --> Topic$i
+  Outbox$i -[#19745E]-> Audit
+  Outbox$i .[#C15C26].> Retry
+  !$i = $i + 1
+!endwhile
+legend right
+  |<#19745E>   | 成功写入 |
+  |<#C15C26>   | 失败重试 |
+endlegend
+@enduml

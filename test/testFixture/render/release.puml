@@ -1,0 +1,58 @@
+@startuml release
+title 生产发布  /  Canary Rollout
+skinparam shadowing false
+|#E6F2FF|开发|
+start
+:提交候选版本;
+repeat
+  |#E3F6EF|持续集成|
+  :构建不可变镜像;
+  fork
+    :执行单元测试;
+    :汇总覆盖率;
+  fork again
+    :启动临时数据库;
+    :验证迁移及回滚;
+    :回收环境;
+  fork again
+    :检查依赖许可证;
+    :生成软件物料清单;
+  end fork
+  if (全部通过?) then (是)
+    :签名并推送镜像;
+  else (否)
+    |开发|
+    :修复问题并重新提交;
+  endif
+repeat while (需要重新构建?) is (是) not (否)
+|#FFF1CC|运维|
+if (处于发布窗口?) then (是)
+  :记录当前稳定版本;
+else (否)
+  :排入下一发布窗口;
+  stop
+endif
+:分配 5% 流量;
+repeat
+  |#F1EAFE|监控|
+  :收集 10 分钟样本;
+  fork
+    :计算 HTTP 5xx 比例;
+  fork again
+    :比较 P95 与基线;
+  end fork
+  if (错误率 > 1% 或延迟翻倍?) then (是)
+    |运维|
+    :切回稳定版本; <<#FFDDDA>>
+    |开发|
+    :分析异常请求与日志;
+    stop
+  endif
+  |运维|
+  :记录本轮通过的流量比例;
+backward:提升至下一档流量;
+repeat while (当前流量 < 100%?) is (是) not (否)
+:更新稳定版本标签; <<#C5EFDA>>
+:归档发布报告;
+stop
+@enduml

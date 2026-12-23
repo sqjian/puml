@@ -1,0 +1,58 @@
+@startuml delivery
+title 包裹履约  /  Delivery Lifecycle
+hide empty description
+skinparam shadowing false
+state "待付款" as Pending
+state "已取消" as Cancelled #FFE0DA
+state "履约中" as Active #EFF6FF {
+  state "仓内作业" as Warehouse {
+    [*] --> Picking
+    state "拣货" as Picking
+    state "复核" as Check
+    state "打包" as Pack
+    Picking --> Check : 扫描完成
+    Check --> Picking : 数量不符
+    Check --> Pack : 复核通过
+    Pack --> [*] : 打印面单
+  }
+  state "运输" as Transit {
+    state "干线运输" as Line
+    state "站点分拨" as Hub
+    state "派送" as Courier
+    state "签收判定" as Decision <<choice>>
+    [*] --> Line
+    Line --> Hub : 到站
+    Hub --> Line : 需要中转
+    Hub --> Courier : 本地件
+    Courier --> Decision : 回传结果
+    Decision --> [*] : [已签收]
+    Decision --> Hub : [无人接收且尝试次数 < 3]
+  }
+  [*] --> Warehouse
+  Warehouse --> Transit : 承运商揽收
+  Transit --> [*] : 签收凭证已归档
+}
+state "逆向物流" as Return #FFF1CC {
+  [*] --> Returning
+  state "退回仓库" as Returning
+  state "质检" as Inspect
+  Returning --> Inspect : 入库
+  Inspect --> [*] : 确认退款金额
+}
+state "已交付" as Done #D4F5E5
+state "已退款" as Refunded
+[*] --> Pending
+Pending --> Cancelled : 超过 30 分钟
+Pending --> Active : 支付成功
+Decision --> Return : [拒收或重试耗尽]
+Active --> Done : 履约完成
+Done --> Return : 7 天内申请退货
+Return --> Refunded : 退款成功
+Done --> [*] : 售后期结束
+Refunded --> [*]
+Cancelled --> [*]
+note right of Courier
+  每次派送记录时间、站点
+  及累计尝试次数。
+end note
+@enduml

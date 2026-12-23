@@ -1,0 +1,109 @@
+@startuml schema
+title 交易与履约  /  Order Data Model
+hide circle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+
+package "客户" #EFF6FF {
+  entity customer {
+    * id : UUID <<PK>>
+    --
+    * email : varchar(255) <<UK>>
+    * created_at : timestamp
+  }
+  entity address {
+    * id : UUID <<PK>>
+    --
+    * customer_id : UUID <<FK>>
+    * city : varchar(64)
+    * street : text
+  }
+}
+package "交易" #E3F6EF {
+  entity orders {
+    * id : UUID <<PK>>
+    --
+    * customer_id : UUID <<FK>>
+    * address_id : UUID <<FK>>
+    * request_key : varchar(64) <<UK>>
+    * status : order_status
+    * total : decimal(12,2)
+  }
+  entity order_line {
+    * order_id : UUID <<PK,FK>>
+    * line_no : int <<PK>>
+    --
+    * sku_id : UUID <<FK>>
+    * quantity : int
+    * unit_price : decimal(12,2)
+  }
+  entity payment {
+    * id : UUID <<PK>>
+    --
+    * order_id : UUID <<FK>>
+    * provider_ref : varchar(64) <<UK>>
+    * amount : decimal(12,2)
+    settled_at : timestamp
+  }
+  entity refund {
+    * id : UUID <<PK>>
+    --
+    * payment_id : UUID <<FK>>
+    * amount : decimal(12,2)
+    reason : text
+  }
+}
+package "库存与配送" #FFF5DF {
+  entity sku {
+    * id : UUID <<PK>>
+    --
+    * barcode : varchar(32) <<UK>>
+    * name : varchar(128)
+  }
+  entity warehouse {
+    * id : UUID <<PK>>
+    --
+    * region : varchar(32)
+  }
+  entity stock {
+    * warehouse_id : UUID <<PK,FK>>
+    * sku_id : UUID <<PK,FK>>
+    --
+    * available : int
+    * reserved : int
+    * version : bigint
+  }
+  entity shipment {
+    * id : UUID <<PK>>
+    --
+    * order_id : UUID <<FK>>
+    * warehouse_id : UUID <<FK>>
+    tracking_no : varchar(64)
+  }
+  entity shipment_line {
+    * shipment_id : UUID <<PK,FK>>
+    * order_id : UUID <<PK,FK>>
+    * line_no : int <<PK,FK>>
+    --
+    * quantity : int
+  }
+}
+customer ||--o{ address
+customer ||--o{ orders
+address ||--o{ orders
+orders ||--|{ order_line
+orders ||--o{ payment
+payment ||--o{ refund
+orders ||--o{ shipment
+warehouse ||--o{ shipment
+warehouse ||--o{ stock
+sku ||--o{ stock
+sku ||--o{ order_line
+shipment ||--|{ shipment_line
+order_line ||--o{ shipment_line
+note bottom of shipment_line
+  一个订单行可分多次发货。
+  累计发货量不得超过订购量。
+end note
+@enduml
