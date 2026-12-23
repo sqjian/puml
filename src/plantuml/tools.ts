@@ -94,7 +94,7 @@ export function calculateExportPath(diagram: Diagram, format: string): string {
 
     let exportDir = "";
     let folder = vscode.workspace.getWorkspaceFolder(diagram.parentUri);
-    if (!config.exportIncludeFolderHeirarchy(diagram.parentUri)) {
+    if (folder && !config.exportIncludeFolderHeirarchy(diagram.parentUri)) {
         exportDir = config.exportOutDir(diagram.parentUri).fsPath;
     } else if (folder) {
         let wkdir = folder ? folder.uri.fsPath : "";

@@ -24,7 +24,10 @@ export async function run() {
     assert.strictEqual(ext.isActive, false, 'expected a cold extension host');
     const start = Date.now();
     if (scenario === 'command') {
+        assert.strictEqual(vscode.window.activeTextEditor, undefined);
         await vscode.commands.executeCommand('plantuml.preview');
+        await vscode.commands.executeCommand('plantuml.URLCurrent');
+        await vscode.commands.executeCommand('plantuml.URLDocument');
     } else if (scenario === 'markdown') {
         const doc = await vscode.workspace.openTextDocument({
             language: 'markdown', content: '~~~plantuml\n@startuml\nA -> B\n@enduml\n~~~'

@@ -7,7 +7,7 @@ async function main() {
     const version = process.env.VSCODE_VERSION || 'stable';
     const vscodeExecutablePath = process.env.VSCODE_EXECUTABLE_PATH || await downloadAndUnzipVSCode({ version });
     const extensionDevelopmentPath = path.resolve(process.env.EXTENSION_PATH || path.join(__dirname, '..'));
-    const cases = process.argv.includes('--smoke') ? ['language', 'command', 'markdown', 'restricted'] : ['suite'];
+    const cases = process.env.PUML_TEST_CASE ? [process.env.PUML_TEST_CASE] : process.argv.includes('--smoke') ? ['language', 'command', 'markdown', 'restricted'] : ['suite'];
     for (const scenario of cases) {
         // An empty profile and workspace make activation independent of earlier tests.
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'puml-vscode-'));
@@ -42,11 +42,11 @@ async function main() {
             });
             const logs = path.join(profile, 'logs');
             for (const file of fs.readdirSync(logs, { recursive: true })) {
-                if (!file.endsWith('exthost.log')) continue;
+                if (!file.endsWith('exthost.log') && !file.endsWith('-puml.log')) continue;
                 const lines = fs.readFileSync(path.join(logs, file), 'utf8').split('\n');
-                for (const line of lines.filter(l => /\[(error|warning)\].*sqjian\.puml/i.test(l))) {
-                    console.warn(line);
-                }
+                const failure = lines.find(l => /\[(error|warning)\].*sqjian\.puml/i.test(l) ||
+                    (file.endsWith('-puml.log') && /TypeError|ReferenceError/.test(l)));
+                if (failure) throw new Error(file + '\n' + failure);
             }
         } finally {
             fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4 });

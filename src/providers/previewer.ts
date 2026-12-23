@@ -5,7 +5,7 @@ import { Diagram } from '../plantuml/diagram/diagram';
 import { currentDiagram } from '../plantuml/diagram/tools';
 import { canRender } from '../plantuml/access';
 import { config } from '../plantuml/config';
-import { localize, extensionPath } from '../plantuml/common';
+import { localize } from '../plantuml/common';
 import { parseError, calculateExportPath, addFileIndex, showMessagePanel, fileToBase64 } from '../plantuml/tools';
 import { exportToBuffer } from '../plantuml/exporter/exportToBuffer';
 import { Preview, UI } from '../ui/ui';
@@ -16,9 +16,13 @@ export function previewImage(buffer: Buffer): string | undefined {
     return 'data:image/' + (png ? 'png' : 'svg+xml') + ';base64,' + buffer.toString('base64');
 }
 
-class Previewer implements vscode.Disposable {
+export class Previewer implements vscode.Disposable {
     private readonly command = vscode.commands.registerCommand('plantuml.preview', () => this.update(true));
-    private readonly ui = new UI(vscode.Uri.joinPath(vscode.Uri.file(extensionPath), 'templates'), () => this.close());
+    private readonly ui: UI;
+
+    constructor(extension: vscode.Uri) {
+        this.ui = new UI(vscode.Uri.joinPath(extension, 'templates'), () => this.close());
+    }
     private watchers: vscode.Disposable[] = [];
     private rendered?: Diagram;
     private task?: RenderTask;
@@ -110,5 +114,3 @@ class Previewer implements vscode.Disposable {
         this.ui.dispose();
     }
 }
-
-export const previewer = new Previewer();

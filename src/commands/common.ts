@@ -15,13 +15,10 @@ export abstract class Command extends Disposable {
         this._disposable && this._disposable.dispose();
     }
 
-    executeCatch(...args: any[]): any {
+    async executeCatch(...args: any[]): Promise<void> {
         try {
             if (!canRender()) return;
-            let pm = this.execute(...args);
-            if (pm instanceof Promise) {
-                pm.catch(error => showMessagePanel(error))
-            }
+            await this.execute(...args);
         } catch (error) {
             showMessagePanel(error);
         }
@@ -30,4 +27,3 @@ export abstract class Command extends Disposable {
     abstract execute(...args: any[]): any;
 
 }
-

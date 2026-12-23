@@ -1,3 +1,4 @@
+import { canRender, webLink } from '../access';
 import * as vscode from 'vscode';
 
 import { Diagram } from '../diagram/diagram';
@@ -8,16 +9,17 @@ import { plantumlServer } from '../renders/plantumlServer';
 import { MakeDiagramsURL } from './urlMaker';
 
 export async function makeDocumentURL(all: boolean) {
-    if (!config.server(vscode.window.activeTextEditor.document.uri)) {
-        vscode.window.showWarningMessage(localize(53, null));
-        return;
-    }
-    let editor = vscode.window.activeTextEditor;
+    const editor = vscode.window.activeTextEditor;
     if (!editor) {
         vscode.window.showWarningMessage(localize(14, null));
         return;
     }
 
+    if (!canRender(editor.document.uri)) return;
+    if (!webLink(config.server(editor.document.uri))) {
+        void vscode.window.showWarningMessage(localize(53, null));
+        return;
+    }
     let format = config.urlFormat;
     if (!format) {
         format = await vscode.window.showQuickPick(plantumlServer.formats());
@@ -39,8 +41,12 @@ export async function makeDocumentURL(all: boolean) {
         diagrams.push(dg);
         editor.selections = [new vscode.Selection(dg.start, dg.end)];
     }
-    let results = MakeDiagramsURL(diagrams, format, bar)
-    bar.hide();
+    let results: ReturnType<typeof MakeDiagramsURL>;
+    try {
+        results = MakeDiagramsURL(diagrams, format, bar);
+    } finally {
+        bar.hide();
+    }
 
     outputPanel.clear();
     results.map(result => {
