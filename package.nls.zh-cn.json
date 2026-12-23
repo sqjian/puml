@@ -26,5 +26,6 @@
 	"plantuml.configuration.exportMapFile": "决定是否在导出图表的同时导出图片热区 (.cmapx) 文件。",
 	"plantuml.configuration.includepaths": "指定源目录和 'diagramsRoot' 之外的包含路径。",
 	"plantuml.configuration.lintDiagramNoName": "提示图片未命名问题",
-	"plantuml.untrusted.description": "受限模式下仅支持编辑。信任工作区后才能渲染、读取引用文件、导出、生成链接和提取图片源码。"
+	"plantuml.untrusted.description": "受限模式下仅支持编辑。信任工作区后才能渲染、读取引用文件、导出、生成链接和提取图片源码。",
+	"plantuml.virtual.description": "虚拟工作区仅支持编辑。渲染和文件操作需要基于文件系统的工作区。"
 }

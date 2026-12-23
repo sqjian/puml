@@ -21,6 +21,12 @@ export async function run() {
     const ext = vscode.extensions.getExtension('sqjian.puml');
     assert.ok(ext);
     assert.strictEqual(fs.realpathSync(ext.extensionPath), fs.realpathSync(process.env.EXTENSION_PATH));
+    const manifest = ext.packageJSON;
+    assert.strictEqual(manifest.engines.vscode, '^1.74.0');
+    assert.strictEqual(manifest.capabilities.virtualWorkspaces.supported, 'limited');
+    const shortcut = manifest.contributes.keybindings.find(binding => binding.command === 'plantuml.preview');
+    assert.strictEqual(shortcut.key.toLowerCase(), 'alt+d');
+    assert.strictEqual(shortcut.when, 'editorTextFocus && isWorkspaceTrusted');
     assert.strictEqual(ext.isActive, false, 'expected a cold extension host');
     const start = Date.now();
     if (scenario === 'command') {

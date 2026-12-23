@@ -11,8 +11,7 @@ export class Completion extends vscode.Disposable implements vscode.CompletionIt
     constructor() {
         super(() => this.dispose());
         let sel: vscode.DocumentSelector = [
-            { scheme: 'file', language: languageid },
-            { scheme: 'untitled', language: languageid },
+            { language: languageid },
         ];
         this._disposables.push(
             vscode.languages.registerCompletionItemProvider(sel, this)
@@ -39,4 +38,3 @@ export class Completion extends vscode.Disposable implements vscode.CompletionIt
         return null;
     }
 }
-

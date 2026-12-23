@@ -7,32 +7,22 @@
   "packageManager": "pnpm@11.9.0",
   "publisher": "sqjian",
   "engines": {
-    "vscode": "^1.57.0"
+    "vscode": "^1.74.0"
   },
   "license": "SEE LICENSE IN LICENSE.txt",
   "bugs": {
-    "url": "https://github.com/sqjian/vscode-plantuml/issues"
+    "url": "https://github.com/sqjian/puml/issues"
   },
-  "homepage": "https://github.com/sqjian/vscode-plantuml#readme",
+  "homepage": "https://github.com/sqjian/puml#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sqjian/vscode-plantuml.git"
+    "url": "https://github.com/sqjian/puml.git"
   },
   "categories": [
     "Programming Languages",
     "Formatters",
     "Snippets",
     "Other"
-  ],
-  "activationEvents": [
-    "onLanguage:plantuml",
-    "onCommand:plantuml.exportCurrent",
-    "onCommand:plantuml.exportDocument",
-    "onCommand:plantuml.exportWorkspace",
-    "onCommand:plantuml.preview",
-    "onCommand:plantuml.URLCurrent",
-    "onCommand:plantuml.URLDocument",
-    "onCommand:plantuml.extractSource"
   ],
   "main": "./out/src/extension",
   "contributes": {
@@ -73,86 +63,127 @@
       {
         "command": "plantuml.exportCurrent",
         "title": "%plantuml.exportCurrent.title%",
-        "category": "PlantUML"
+        "category": "PlantUML",
+        "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
         "command": "plantuml.exportDocument",
         "title": "%plantuml.exportDocument.title%",
-        "category": "PlantUML"
+        "category": "PlantUML",
+        "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
         "command": "plantuml.exportWorkspace",
         "title": "%plantuml.exportWorkspace.title%",
-        "category": "PlantUML"
+        "category": "PlantUML",
+        "enablement": "isWorkspaceTrusted && !virtualWorkspace && workspaceFolderCount > 0"
       },
       {
         "command": "plantuml.preview",
         "title": "%plantuml.preview.title%",
         "category": "PlantUML",
-        "icon": "$(open-preview)"
+        "icon": "$(open-preview)",
+        "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
         "command": "plantuml.URLCurrent",
         "title": "%plantuml.URLCurrent.title%",
-        "category": "PlantUML"
+        "category": "PlantUML",
+        "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
         "command": "plantuml.URLDocument",
         "title": "%plantuml.URLDocument.title%",
-        "category": "PlantUML"
+        "category": "PlantUML",
+        "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
         "command": "plantuml.extractSource",
         "title": "%plantuml.extractSource.title%",
-        "category": "PlantUML"
+        "category": "PlantUML",
+        "enablement": "isWorkspaceTrusted && !virtualWorkspace"
       }
     ],
     "menus": {
       "editor/context": [
         {
-          "when": "editorLangId == plantuml",
-          "command": "plantuml.preview",
-          "group": "PlantUML"
-        },
-        {
-          "when": "editorLangId == plantuml",
-          "command": "plantuml.exportCurrent",
-          "group": "PlantUML"
-        },
-        {
-          "when": "editorLangId == plantuml",
-          "command": "plantuml.exportDocument",
-          "group": "PlantUML"
-        },
-        {
-          "when": "editorLangId == plantuml",
-          "command": "plantuml.URLCurrent",
-          "group": "PlantUML"
-        },
-        {
-          "when": "editorLangId == plantuml",
-          "command": "plantuml.URLDocument",
-          "group": "PlantUML"
+          "submenu": "plantuml.actions",
+          "when": "editorLangId == plantuml && isWorkspaceTrusted && !virtualWorkspace",
+          "group": "1_modification"
         }
       ],
       "explorer/context": [
         {
           "command": "plantuml.exportWorkspace",
-          "group": "PlantUML"
+          "group": "PlantUML",
+          "when": "isWorkspaceTrusted && !virtualWorkspace && resourceScheme == file && (explorerResourceIsFolder || resourceLangId == plantuml)"
         }
       ],
       "editor/title": [
         {
-          "when": "editorLangId == plantuml",
+          "when": "editorLangId == plantuml && isWorkspaceTrusted && !virtualWorkspace",
           "command": "plantuml.preview",
           "group": "navigation"
+        }
+      ],
+      "plantuml.actions": [
+        {
+          "command": "plantuml.preview",
+          "group": "1_preview@0"
+        },
+        {
+          "command": "plantuml.exportCurrent",
+          "group": "2_export@1"
+        },
+        {
+          "command": "plantuml.exportDocument",
+          "group": "2_export@2"
+        },
+        {
+          "command": "plantuml.URLCurrent",
+          "group": "3_url@3"
+        },
+        {
+          "command": "plantuml.URLDocument",
+          "group": "3_url@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "plantuml.exportCurrent",
+          "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
+        },
+        {
+          "command": "plantuml.exportDocument",
+          "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
+        },
+        {
+          "command": "plantuml.exportWorkspace",
+          "when": "isWorkspaceTrusted && !virtualWorkspace && workspaceFolderCount > 0"
+        },
+        {
+          "command": "plantuml.preview",
+          "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
+        },
+        {
+          "command": "plantuml.URLCurrent",
+          "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
+        },
+        {
+          "command": "plantuml.URLDocument",
+          "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
+        },
+        {
+          "command": "plantuml.extractSource",
+          "when": "isWorkspaceTrusted && !virtualWorkspace"
         }
       ]
     },
     "keybindings": [
       {
         "command": "plantuml.preview",
-        "key": "Alt+d"
+        "key": "Alt+d",
+        "when": "editorTextFocus && isWorkspaceTrusted"
       }
     ],
     "snippets": [
@@ -258,10 +289,11 @@
           "description": "%plantuml.configuration.exportIncludeFolderHeirarchy%"
         },
         "plantuml.exportConcurrency": {
-          "type": "number",
+          "type": "integer",
           "scope": "machine-overridable",
           "default": 3,
-          "description": "%plantuml.configuration.exportConcurrency%"
+          "description": "%plantuml.configuration.exportConcurrency%",
+          "minimum": 1
         },
         "plantuml.exportOutDir": {
           "type": "string",
@@ -335,7 +367,10 @@
           "type": "array",
           "scope": "resource",
           "default": [],
-          "description": "%plantuml.configuration.includepaths%"
+          "description": "%plantuml.configuration.includepaths%",
+          "items": {
+            "type": "string"
+          }
         },
         "plantuml.lintDiagramNoName": {
           "type": "boolean",
@@ -345,21 +380,15 @@
         }
       }
     },
-    "markdown.markdownItPlugins": true
+    "markdown.markdownItPlugins": true,
+    "submenus": [
+      {
+        "id": "plantuml.actions",
+        "label": "PlantUML"
+      }
+    ]
   },
   "capabilities": {
-    "completionProvider": {
-      "resolveProvider": "true",
-      "triggerCharacters": [
-        ""
-      ]
-    },
-    "signatureHelpProvider": {
-      "triggerCharacters": [
-        "(",
-        ","
-      ]
-    },
     "untrustedWorkspaces": {
       "supported": "limited",
       "description": "%plantuml.untrusted.description%",
@@ -369,6 +398,10 @@
         "plantuml.includepaths",
         "plantuml.server"
       ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "%plantuml.virtual.description%"
     }
   },
   "extensionKind": [
@@ -384,7 +417,7 @@
   "devDependencies": {
     "@types/mocha": "^9.1.1",
     "@types/node": "^16.0.0",
-    "@types/vscode": "^1.57.0",
+    "@types/vscode": "^1.74.0",
     "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^3.9.2",
     "js-yaml": "^3.13.1",

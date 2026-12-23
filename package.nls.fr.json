@@ -25,5 +25,6 @@
 	"plantuml.configuration.exportMapFile": "Activer l'export d'image map (.cmapx).",
 	"plantuml.configuration.includepaths": "Spécifier les chemins inclus ['includepaths'] autres que le dossier source et le 'diagramsRoot'.",
 	"plantuml.configuration.lintDiagramNoName": "Message quand le diagramme n'a pas de nom (par l'analyseur statique ['lint']).",
-	"plantuml.untrusted.description": "Seule la modification est disponible tant que l’espace de travail n’est pas approuvé. Le rendu, les inclusions, l’exportation, les URL et l’extraction sont désactivés."
+	"plantuml.untrusted.description": "Seule la modification est disponible tant que l’espace de travail n’est pas approuvé. Le rendu, les inclusions, l’exportation, les URL et l’extraction sont désactivés.",
+	"plantuml.virtual.description": "Seule l’édition est disponible dans les espaces de travail virtuels. Le rendu et les opérations sur les fichiers nécessitent un espace de travail basé sur des fichiers."
 }

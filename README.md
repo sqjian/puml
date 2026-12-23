@@ -2,7 +2,7 @@
 
 Preview and export PlantUML diagrams in VS Code with a local native executable or PlantUML Server.
 
-[![Build Status](https://github.com/sqjian/vscode-plantuml/actions/workflows/ci.yml/badge.svg)](https://github.com/sqjian/vscode-plantuml/actions/workflows/ci.yml)
+[![Build Status](https://github.com/sqjian/puml/actions/workflows/ci.yml/badge.svg)](https://github.com/sqjian/puml/actions/workflows/ci.yml)
 
 `puml` is an independent fork of [PlantUML by jebbs](https://github.com/qjebbs/vscode-plantuml) under the [MIT license](LICENSE.txt). It keeps the `plantuml.*` settings and commands. Disable the original extension before enabling this one to avoid duplicate commands.
 
@@ -244,7 +244,7 @@ Server rendering supports PNG, SVG, TXT and PDF. Use a server that accepts POST 
 
 ## Multiple languages support
 
-Translations are welcome. [lang.nls.json](https://github.com/sqjian/vscode-plantuml/blob/master/langs/lang.nls.json), [package.nls.json](https://github.com/sqjian/vscode-plantuml/blob/master/package.nls.json)
+Translations are welcome. [lang.nls.json](https://github.com/sqjian/puml/blob/main/langs/lang.nls.json), [package.nls.json](https://github.com/sqjian/puml/blob/main/package.nls.json)
 
 ![languages demo](images/langs_demo.png)
 
@@ -297,7 +297,7 @@ Other Settings:
 
 Please post and view issues on [GitHub][issues]
 
-[issues]: https://github.com/sqjian/vscode-plantuml/issues "Post issues"
+[issues]: https://github.com/sqjian/puml/issues "Post issues"
 
 ## Thanks
 

@@ -8,7 +8,7 @@ export class Symbol extends vscode.Disposable implements vscode.DocumentSymbolPr
     constructor() {
         super(() => this.dispose());
         let sel: vscode.DocumentSelector = [
-            { scheme: 'file', language: languageid },
+            { language: languageid },
             { scheme: 'file', language: 'markdown' },
             { scheme: 'file', language: 'c' },
             { scheme: 'file', language: 'csharp' },
@@ -35,7 +35,6 @@ export class Symbol extends vscode.Disposable implements vscode.DocumentSymbolPr
             { scheme: 'file', language: 'typescriptreact' },
             { scheme: 'file', language: 'vb' },
             { scheme: 'file', language: 'plaintext' },
-            { scheme: 'untitled', language: languageid },
             { scheme: 'untitled', language: 'markdown' },
             { scheme: 'untitled', language: 'c' },
             { scheme: 'untitled', language: 'csharp' },

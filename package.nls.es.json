@@ -25,5 +25,6 @@
   "plantuml.configuration.exportMapFile": "Permite ajustar si debe exportarse un archivo de mapa de imagen (.cmapx) al llevar a cabo una exportación.",
   "plantuml.configuration.includepaths": "Especifica las rutas de búsqueda de archivos al margen del directorio del archivo renderizado y de la ruta 'diagramsRoot'.",
   "plantuml.configuration.lintDiagramNoName": "lint when diagram is unamed.",
-  "plantuml.untrusted.description": "Solo se permite editar hasta que confíe en el área de trabajo. Se desactivan la representación, las inclusiones, la exportación, las URL y la extracción de código."
+  "plantuml.untrusted.description": "Solo se permite editar hasta que confíe en el área de trabajo. Se desactivan la representación, las inclusiones, la exportación, las URL y la extracción de código.",
+	"plantuml.virtual.description": "Los espacios de trabajo virtuales solo permiten editar. El renderizado y las operaciones de archivos requieren un espacio de trabajo basado en archivos."
 }

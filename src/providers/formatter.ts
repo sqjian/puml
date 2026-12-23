@@ -20,8 +20,7 @@ export class Formatter extends vscode.Disposable implements vscode.DocumentForma
         this._disposables.push(
             vscode.languages.registerDocumentFormattingEditProvider(
                 [
-                    { scheme: 'file', language: languageid },
-                    { scheme: 'untitled', language: languageid },
+                    { language: languageid },
                 ],
                 this
             )

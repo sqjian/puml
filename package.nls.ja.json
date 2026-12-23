@@ -25,5 +25,6 @@
 	"plantuml.configuration.exportMapFile": "エクスポート時にイメージマップ（.cmapx） ファイルをエクスポートするかどうかを決定します",
 	"plantuml.configuration.includepaths": "ソースディレクトリと'diagramsRoot'以外のインクルードパスを指定します",
 	"plantuml.configuration.lintDiagramNoName": "名なしのダイアグラムをlintします",
-	"plantuml.untrusted.description": "ワークスペースを信頼するまでは編集のみ可能です。描画、ファイルの読み込み、エクスポート、URL 生成、画像からの抽出は無効です。"
+	"plantuml.untrusted.description": "ワークスペースを信頼するまでは編集のみ可能です。描画、ファイルの読み込み、エクスポート、URL 生成、画像からの抽出は無効です。",
+	"plantuml.virtual.description": "仮想ワークスペースでは編集のみ可能です。描画とファイル操作にはファイルベースのワークスペースが必要です。"
 }

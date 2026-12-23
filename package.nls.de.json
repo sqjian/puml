@@ -26,5 +26,6 @@
 	"plantuml.configuration.exportMapFile": "Determine whether export image map (.cmapx) file when export.",
 	"plantuml.configuration.includepaths": "Specifies the include paths besides source folder and the 'diagramsRoot'.",
 	"plantuml.configuration.lintDiagramNoName": "lint when diagram is unamed.",
-	"plantuml.untrusted.description": "Bis Sie dem Arbeitsbereich vertrauen, ist nur das Bearbeiten möglich. Rendering, Includes, Export, URLs und Quelltextextraktion sind deaktiviert."
+	"plantuml.untrusted.description": "Bis Sie dem Arbeitsbereich vertrauen, ist nur das Bearbeiten möglich. Rendering, Includes, Export, URLs und Quelltextextraktion sind deaktiviert.",
+	"plantuml.virtual.description": "Virtuelle Arbeitsbereiche unterstützen nur die Bearbeitung. Rendering und Dateioperationen erfordern einen dateibasierten Arbeitsbereich."
 }
