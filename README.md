@@ -318,7 +318,7 @@ Thanks for your encouragements!
 
 ## Development
 
-Use Node.js 24 and the pnpm version pinned in `package.json`. Run
+Use Node.js 24.5 or later and the pnpm version pinned in `package.json`. Run
 `pnpm install --frozen-lockfile` from the repository root.
 
 - `pnpm compile` generates the PlantUML grammar and compiles TypeScript.
@@ -328,7 +328,7 @@ Use Node.js 24 and the pnpm version pinned in `package.json`. Run
   and debug in a VS Code extension host.
 - `pnpm test` compiles and runs the extension tests. The first run
   downloads VS Code unless `VSCODE_EXECUTABLE_PATH` points to a local VS Code
-  executable. On headless Linux, run `xvfb-run -a pnpm test`. Set
+  executable. Set `VSCODE_VERSION` to select a specific release. On headless Linux, run `xvfb-run -a pnpm test`. Set
   `PLANTUML_TEST_BIN` to an installed PlantUML executable to enable the Native
   integration test. The other tests use a stand-in command and a loopback HTTP server.
 - `pnpm package` builds a VSIX in the repository root. CI extracts the VSIX

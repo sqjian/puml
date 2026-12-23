@@ -226,7 +226,9 @@
         },
         "plantuml.binArgs": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "scope": "resource",
           "default": [],
           "description": "%plantuml.configuration.binArgs%"
@@ -383,7 +385,7 @@
     "@types/mocha": "^9.1.1",
     "@types/node": "^16.0.0",
     "@types/vscode": "^1.57.0",
-    "@vscode/test-electron": "^2.5.2",
+    "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^3.9.2",
     "js-yaml": "^3.13.1",
     "markdown-it": "^13.0.1",
