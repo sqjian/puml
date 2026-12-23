@@ -1,13 +1,49 @@
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const { runTests } = require('@vscode/test-electron');
+const { runTests, downloadAndUnzipVSCode } = require('@vscode/test-electron');
 
-runTests({
-    version: process.env.VSCODE_VERSION || 'stable',
-    vscodeExecutablePath: process.env.VSCODE_EXECUTABLE_PATH,
-    extensionDevelopmentPath: process.env.EXTENSION_PATH || path.resolve(__dirname, '..'),
-    extensionTestsPath: path.resolve(__dirname, '../out/test'),
-    launchArgs: ['--disable-extensions']
-}).catch(error => {
+async function main() {
+    const version = process.env.VSCODE_VERSION || 'stable';
+    const vscodeExecutablePath = process.env.VSCODE_EXECUTABLE_PATH || await downloadAndUnzipVSCode({ version });
+    const extensionDevelopmentPath = path.resolve(process.env.EXTENSION_PATH || path.join(__dirname, '..'));
+    const cases = process.argv.includes('--smoke') ? ['language', 'command', 'markdown'] : ['suite'];
+    for (const scenario of cases) {
+        // An empty profile and workspace make activation independent of earlier tests.
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'puml-vscode-'));
+        const profile = path.join(dir, 'profile');
+        const workspace = path.join(dir, 'workspace');
+        fs.mkdirSync(workspace);
+        fs.mkdirSync(path.join(profile, 'User'), { recursive: true });
+        fs.writeFileSync(path.join(profile, 'User/settings.json'), JSON.stringify({
+            'telemetry.telemetryLevel': 'off',
+            'workbench.startupEditor': 'none',
+            'chat.disableAIFeatures': true,
+            'security.workspace.trust.startupPrompt': 'never',
+        }));
+        try {
+            await runTests({
+                vscodeExecutablePath, extensionDevelopmentPath,
+                extensionTestsPath: path.resolve(__dirname, '../out/test', scenario === 'suite' ? 'index' : 'smoke'),
+                extensionTestsEnv: { PUML_SCENARIO: scenario, EXTENSION_PATH: extensionDevelopmentPath },
+                enableWorkspaceTrust: scenario === 'restricted',
+                launchArgs: ['--disable-extensions', '--user-data-dir=' + profile, workspace],
+            });
+            const logs = path.join(profile, 'logs');
+            for (const file of fs.readdirSync(logs, { recursive: true })) {
+                if (!file.endsWith('exthost.log')) continue;
+                const lines = fs.readFileSync(path.join(logs, file), 'utf8').split('\n');
+                for (const line of lines.filter(l => /\[(error|warning)\].*sqjian\.puml/i.test(l))) {
+                    console.warn(line);
+                }
+            }
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4 });
+        }
+    }
+}
+
+main().catch(error => {
     console.error(error);
     process.exitCode = 1;
 });
