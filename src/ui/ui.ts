@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { randomBytes } from 'crypto';
 import { showMessagePanel } from '../plantuml/tools';
 import { canRender, webLink } from '../plantuml/access';
-import { localize } from '../plantuml/common';
+import { localize, previewViewType } from '../plantuml/common';
 
 export interface Preview {
     id: string;
@@ -32,7 +32,7 @@ export class UI implements vscode.Disposable {
             return;
         }
         const panel = this.panel = vscode.window.createWebviewPanel(
-            'plantuml.preview', localize(17),
+            previewViewType, localize(17),
             { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
             { enableScripts: true, enableCommandUris: false, localResourceRoots: [this.root] }
         );

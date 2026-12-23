@@ -22,7 +22,7 @@ export async function exportDocument(all: boolean) {
         vscode.window.showInformationMessage(localize(1));
         return;
     };
-    let format = config.exportFormat(editor.document.uri);
+    let format: string = config.export.format(editor.document.uri);
     if (!format) {
         format = await vscode.window.showQuickPick(appliedRender(editor.document.uri).formats());
         if (!format) return;

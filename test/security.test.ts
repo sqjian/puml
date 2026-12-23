@@ -18,10 +18,10 @@ suite('Preview content', () => {
             });
             const editor = await vscode.window.showTextDocument(doc);
             editor.selection = new vscode.Selection(2, 0, 2, 0);
-            await vscode.commands.executeCommand('plantuml.preview');
+            await vscode.commands.executeCommand('puml.preview');
             const groups = vscode.window.tabGroups;
             const preview = () => groups.all.flatMap(group => group.tabs).find(tab =>
-                tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes('plantuml.preview'));
+                tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes('puml.preview'));
             for (let i = 0; i < 30 && !preview(); i++) await new Promise(resolve => setTimeout(resolve, 50));
             const tab = preview();
             assert.ok(tab, 'expected a preview tab');
@@ -32,9 +32,9 @@ suite('Preview content', () => {
     test('does not open a preview for a text file without a diagram', async () => {
         const doc = await vscode.workspace.openTextDocument({ language: 'plaintext', content: 'Hello' });
         await vscode.window.showTextDocument(doc);
-        await vscode.commands.executeCommand('plantuml.preview');
+        await vscode.commands.executeCommand('puml.preview');
         assert.ok(!vscode.window.tabGroups.all.some(group => group.tabs.some(tab =>
-            tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes('plantuml.preview'))));
+            tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes('puml.preview'))));
     });
 
     test('keeps built-in completion and skips rendering on virtual documents', async () => {
@@ -49,9 +49,9 @@ suite('Preview content', () => {
                 'vscode.executeCompletionItemProvider', uri, new vscode.Position(1, 0));
             assert.ok(items.items.some(item => item.label === 'actor'));
             assert.ok(!items.items.some(item => item.label === 'native_test_keyword'));
-            await vscode.commands.executeCommand('plantuml.preview');
+            await vscode.commands.executeCommand('puml.preview');
             assert.ok(!vscode.window.tabGroups.all.some(group => group.tabs.some(tab =>
-                tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes('plantuml.preview'))));
+                tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes('puml.preview'))));
         } finally {
             provider.dispose();
         }

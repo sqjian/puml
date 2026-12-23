@@ -1,100 +1,36 @@
-import * as vscode from 'vscode';
-
-import { RenderError } from '../renders/interfaces';
-import { config } from '../config';
+import type { StatusBarItem } from 'vscode';
 import { localize } from '../common';
+import { RenderError } from '../renders/interfaces';
 import { parseError } from '../tools';
 import { appliedRender } from './appliedRender';
 import { exportFile, FileAndFormat } from './exportURI';
-export interface exportFilesResult {
-    /**
-     * Buffer[uris][digrams][pages] array
-     */
+
+interface ExportFilesResult {
     results: Buffer[][][];
     errors: RenderError[];
 }
 
-/**
- * export diagrams of multiple vscode.Uris to file
- * @param files the uris to export.
- * @param format format of export file.
- * @param bar display prcessing message in bar if it's given.
- * @returns Promise<Buffer[][]>. A promise of exportURIsResult
- */
-export async function exportFiles(files: FileAndFormat[], bar?: vscode.StatusBarItem): Promise<exportFilesResult> {
-    if (!files || !files.length) return Promise.resolve(<exportFilesResult>{
-        results:[],
-        errors:[]
-    })
-    if (appliedRender(files[0].uri).limitConcurrency()) {
-        let concurrency = config.exportConcurrency(files[0].uri);
-        return exportFilesLimited(files, concurrency, bar);
-    } else {
-        return exportFilesUnLimited(files, bar);
-    }
-}
-
-async function exportFilesLimited(files: FileAndFormat[], concurrency: number, bar?: vscode.StatusBarItem): Promise<exportFilesResult> {
-    if (!files.length) {
-        vscode.window.showInformationMessage(localize(8));
-        return;
-    }
-    let errors: RenderError[] = [];
-    let results: Buffer[][][] = [];
-    let promiseChain = files.reduce((prev: Promise<Buffer[][]>, file: FileAndFormat, index: number) => {
-        return prev.then(
-            result => {
-                if (result && result.length)
-                    results.push(result);
-                return exportFile(file, bar);
-            },
-            errs => {
-                errors.push(...parseError(localize(11, errs.length, files[index - 1].uri.fsPath)))
-                errors.push(...parseError(errs));
-                // continue next file
-                return exportFile(file, bar);
-            });
-    }, Promise.resolve([]));
-
-    return new Promise<exportFilesResult>((resolve, reject) => {
-        promiseChain.then(
-            result => {
-                if (result && result.length)
-                    results.push(result);
-                resolve(<exportFilesResult>{ results: results, errors: errors });
-            },
-            errs => {
-                errors.push(...parseError(localize(11, errs.length, files[files.length - 1].uri.fsPath)));
-                errors.push(...parseError(errs));
-                resolve(<exportFilesResult>{ results: results, errors: errors });
-            }
-        );
-    });
-}
-
-async function exportFilesUnLimited(files: FileAndFormat[], bar?: vscode.StatusBarItem): Promise<exportFilesResult> {
-    if (!files.length) {
-        vscode.window.showInformationMessage(localize(8));
-        return;
-    }
-    let errors: RenderError[] = [];
-    let results: Buffer[][][] = [];
-    let promises = files.map((file, index) => exportFile(file, bar).then(
-        result => {
-            if (result && result.length)
-                results.push(result);
-        },
-        errs => {
-            errors.push(...parseError(localize(11, errs.length, files[index].uri.fsPath)));
-            errors.push(...parseError(errs));
+export async function exportFiles(files: FileAndFormat[], bar?: StatusBarItem): Promise<ExportFilesResult> {
+    const errors: RenderError[] = [];
+    const results: Buffer[][][] = [];
+    async function run(file: FileAndFormat, index: number) {
+        try {
+            const diagrams = await exportFile(file, bar);
+            if (diagrams.length) results[index] = diagrams;
+        } catch (error) {
+            const details = parseError(error);
+            errors.push(...parseError(localize(11, details.length, file.uri.fsPath)), ...details);
         }
-    ));
-    return new Promise<exportFilesResult>(
-        (resolve, reject) => {
-            Promise.all(promises).then(
-                () => resolve(<exportFilesResult>{ results: results, errors: errors }),
-                () => resolve(<exportFilesResult>{ results: results, errors: errors })
-            );
-        }
-    );
+    }
+
+    // Each native file already runs up to its own diagram limit. Queue these files
+    // independently of server requests, regardless of which workspace folder comes first.
+    const limited = files.map(file => appliedRender(file.uri).limitConcurrency());
+    let nativeQueue = Promise.resolve();
+    await Promise.all(files.map((file, index) => {
+        if (!limited[index]) return run(file, index);
+        nativeQueue = nativeQueue.then(() => run(file, index));
+        return nativeQueue;
+    }));
+    return { results: results.filter(Boolean), errors };
 }

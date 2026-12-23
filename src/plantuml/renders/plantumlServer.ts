@@ -1,6 +1,6 @@
 import { IRender, RenderTask } from './interfaces';
 import { Diagram } from '../diagram/diagram';
-import { config } from '../config';
+import { config, serverFormats } from '../config';
 import { localize } from '../common';
 import { addFileIndex } from '../tools';
 import { httpWrapper } from './httpWrapper';
@@ -14,7 +14,7 @@ class PlantumlServer implements IRender {
     }
 
     formats(): string[] {
-        return ['png', 'svg', 'txt', 'pdf'];
+        return [...serverFormats];
     }
 
     render(diagram: Diagram, format: string, savePath: string): RenderTask {

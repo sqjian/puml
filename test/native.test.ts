@@ -12,7 +12,7 @@ import { exportDiagrams } from '../src/plantuml/exporter/exportDiagrams';
 import { exportDiagram } from '../src/plantuml/exporter/exportDiagram';
 import { languageCompletions } from '../src/plantuml/intellisense/languageCompletion';
 import { RenderError } from '../src/plantuml/renders/interfaces';
-import { extractImageSource } from '../src/plantuml/sourceExtracter/extractSource';
+import { extractImageSource } from '../src/plantuml/sourceExtractor/extractSource';
 import { getDocPath } from './helper';
 
 suite('PlantUML renderers', () => {
@@ -29,9 +29,9 @@ suite('PlantUML renderers', () => {
         diagram.dir = dir;
         diagram.path = path.join(dir, 'source file.puml');
         diagram.parentUri = vscode.Uri.file(diagram.path);
-        settings = { bin: 'node', binArgs: [getDocPath('plantuml.js'), '-config', 'file with spaces'] };
+        settings = { 'native.executable': 'node', 'native.args': [getDocPath('plantuml.js'), '-config', 'file with spaces'] };
         // Isolate tests without writing to VS Code user or workspace settings.
-        config.read = (key: string) => settings[key] ?? properties['plantuml.' + key]?.default;
+        config.read = (key: string) => key in settings ? settings[key] : properties['puml.' + key]?.default;
     });
 
     teardown(() => {
@@ -40,20 +40,52 @@ suite('PlantUML renderers', () => {
     });
 
     test('defaults to Native and restricts workspace commands', () => {
-        settings.bin = '';
-        assert.strictEqual(config.render(diagram.parentUri), 'Native');
-        assert.strictEqual(config.bin(diagram.parentUri), process.platform === 'win32' ? 'plantuml.exe' : 'plantuml');
-        assert.deepStrictEqual(properties['plantuml.render'].enum, ['Native', 'PlantUMLServer']);
-        for (const key of ['plantuml.bin', 'plantuml.binArgs']) {
+        settings['native.executable'] = '';
+        assert.strictEqual(config.render(diagram.parentUri), 'native');
+        assert.strictEqual(config.native.executable(diagram.parentUri), process.platform === 'win32' ? 'plantuml.exe' : 'plantuml');
+        assert.deepStrictEqual(properties['puml.render'].enum, ['native', 'server']);
+        for (const key of ['puml.native.executable', 'puml.native.args']) {
             assert.ok(manifest.capabilities.untrustedWorkspaces.restrictedConfigurations.includes(key));
         }
-        settings.render = 'Local';
-        assert.throws(() => appliedRender(diagram.parentUri), /plantuml.render/);
+        for (const value of ['Local', 'Native', 'PlantUMLServer', '', null, true]) {
+            settings.render = value;
+            assert.throws(() => appliedRender(diagram.parentUri), /puml\.render.*native.*server/);
+        }
+    });
+
+    test('validates the extension list without widening a scan on invalid input', () => {
+        const key = 'export.fileExtensions';
+        for (const value of [[], ['.*'], ['.puml'], ['.puml', '.java']]) {
+            settings[key] = value;
+            assert.deepStrictEqual(config.export.fileExtensions(diagram.parentUri), value);
+        }
+        for (const value of ['', '.pu,.puml', ['.*', '.java'], ['*.md'], ['puml'], ['.'], ['.a/b'], [1], null]) {
+            settings[key] = value;
+            assert.throws(() => config.export.fileExtensions(diagram.parentUri), /puml\.export\.fileExtensions/);
+        }
+    });
+
+    test('validates URL output and accepts all server formats', () => {
+        for (const value of ['markdown', 'plain']) {
+            settings['url.result'] = value;
+            assert.strictEqual(config.url.result(), value);
+        }
+        for (const value of ['MarkDown', 'SimpleURL', '', 1]) {
+            settings['url.result'] = value;
+            assert.throws(() => config.url.result(), /puml\.url\.result.*markdown.*plain/);
+        }
+        settings.render = 'server';
+        const formats = appliedRender(diagram.parentUri).formats();
+        assert.deepStrictEqual(properties['puml.url.format'].enum, ['', ...formats]);
+        for (const format of ['', ...formats]) {
+            settings['url.format'] = format;
+            assert.strictEqual(config.url.format(), format);
+        }
     });
 
     test('passes arguments verbatim and keeps pages and maps in order', async () => {
         diagram.content = '@startuml\nA -> B: 你好\nnewpage\nB -> A: hi\n@enduml';
-        settings.includepaths = ['styles'];
+        settings.includePaths = ['styles'];
         const task = exportDiagram(diagram, 'svg', '', undefined);
         const results = (await task.promise).map(buffer => JSON.parse(buffer.toString()));
         assert.strictEqual(results.length, 4);
@@ -70,6 +102,26 @@ suite('PlantUML renderers', () => {
         assert.deepStrictEqual(task.processes, []);
     });
 
+    test('resolves relative include directories consistently for native rendering and server URLs', async () => {
+        settings.includePaths = ['styles', '', 'styles'];
+        const styles = path.join(dir, 'styles');
+        fs.mkdirSync(styles);
+        fs.writeFileSync(path.join(styles, 'title.iuml'), 'title Included');
+        diagram.content = '@startuml\n!include title.iuml\nA -> B\n@enduml';
+        const [image] = await appliedRender(diagram.parentUri).render(diagram, 'svg', '').promise;
+        const paths = JSON.parse(image.toString()).args.filter(arg => arg.startsWith('-Dplantuml.include.path='));
+        assert.deepStrictEqual(paths, ['-Dplantuml.include.path=' + dir + path.delimiter + styles]);
+        settings.render = 'server';
+        assert.strictEqual(diagram.contentWithInclude, '@startuml\ntitle Included\nA -> B\n@enduml');
+    });
+
+    test('invalid renderer settings leave built-in completion available without starting the executable', async () => {
+        settings.render = 'PlantUMLServer';
+        const items = await languageCompletions(diagram.parentUri);
+        assert.ok(items.names.has('actor'));
+        assert.ok(!items.names.has('native_test_keyword'));
+    });
+
     test('cancels in-flight pages without spawning later pages', async () => {
         diagram.content = '@startuml\nA -> B\nnewpage\nB -> A\n@enduml';
         const task = exportDiagram(diagram, 'svg', '', undefined);
@@ -84,15 +136,15 @@ suite('PlantUML renderers', () => {
     });
 
     test('reports a missing executable and keeps built-in completion available', async () => {
-        settings.bin = path.join(dir, 'missing plantuml');
+        settings['native.executable'] = path.join(dir, 'missing plantuml');
         const task = exportDiagram(diagram, 'svg', '', undefined);
         assert.deepStrictEqual(task.processes, []);
-        await assert.rejects(task.promise, (err: RenderError) => /plantuml.bin/.test(err.error) && err.error.includes(settings.bin));
+        await assert.rejects(task.promise, (err: RenderError) => /puml\.native\.executable/.test(err.error) && err.error.includes(settings['native.executable']));
         assert.ok((await languageCompletions(diagram.parentUri)).names.has('actor'));
     });
 
     test('reports a nonzero exit and preserves the last successful export', async () => {
-        settings.binArgs.push('--fail');
+        settings['native.args'].push('--fail');
         const file = path.join(dir, 'existing.svg');
         fs.writeFileSync(file, 'original');
         await assert.rejects(exportDiagram(diagram, 'svg', file, undefined).promise,
@@ -104,7 +156,7 @@ suite('PlantUML renderers', () => {
         const uri = diagram.parentUri;
         const native = await languageCompletions(uri);
         assert.ok(native.names.has('native_test_keyword') && native.names.has('actor'));
-        settings.render = 'PlantUMLServer';
+        settings.render = 'server';
         const server = await languageCompletions(uri);
         assert.ok(!server.names.has('native_test_keyword') && server.names.has('actor'));
         const image = vscode.Uri.file(path.join(dir, 'test image.png'));
@@ -112,9 +164,17 @@ suite('PlantUML renderers', () => {
         assert.deepStrictEqual(JSON.parse(metadata).args, ['-config', 'file with spaces', '-metadata', image.fsPath]);
     });
 
-    test('returns every diagram in order even with a fractional concurrency setting', async () => {
-        settings.exportConcurrency = 1.5;
-        settings.exportSubFolder = false;
+    test('rejects invalid concurrency before starting a native export', async () => {
+        for (const value of [1.5, 0, -3, '2', null]) {
+            settings['export.concurrency'] = value;
+            await assert.rejects(exportDiagrams([diagram], 'svg', undefined), /puml\.export\.concurrency/);
+        }
+        assert.deepStrictEqual(fs.readdirSync(dir), []);
+    });
+
+    test('returns every diagram in order with concurrent exports', async () => {
+        settings['export.concurrency'] = 2;
+        settings['export.subfolder'] = false;
         const diagrams = ['First', 'Second', 'Third'].map(name => {
             const item = new Diagram('@startuml ' + name + '\nA -> B\n@enduml');
             item.parentUri = diagram.parentUri;
@@ -127,7 +187,7 @@ suite('PlantUML renderers', () => {
     });
 
     test('aborts both server requests and can render again without a GET retry', async () => {
-        settings.render = 'PlantUMLServer';
+        settings.render = 'server';
         const requests: string[] = [];
         const closed: Promise<void>[] = [];
         let ready: () => void;
@@ -158,9 +218,9 @@ suite('PlantUML renderers', () => {
     });
 
     test('previews and exports with a server without accessing native settings', async () => {
-        settings.render = 'PlantUMLServer';
+        settings.render = 'server';
         let nativeReads = 0;
-        Object.defineProperty(settings, 'bin', { get: () => { nativeReads++; return 'missing'; } });
+        Object.defineProperty(settings, 'native.executable', { get: () => { nativeReads++; return 'missing'; } });
         const server = http.createServer((req, res) => {
             req.resume();
             res.end(req.url.startsWith('/map/') ? '<map/>' : '<svg/>');
@@ -183,7 +243,7 @@ suite('PlantUML renderers', () => {
     });
 
     test('retries GET on unsupported POST but leaves other failures alone', async () => {
-        settings.render = 'PlantUMLServer';
+        settings.render = 'server';
         const methods: string[] = [];
         let status = 503;
         const server = http.createServer((req, res) => {
@@ -212,8 +272,8 @@ suite('PlantUML renderers', () => {
 
     if (process.env.PLANTUML_TEST_BIN) {
         test('renders and extracts a real Native diagram with includes, maps and multiple pages', async () => {
-            settings.bin = process.env.PLANTUML_TEST_BIN;
-            settings.binArgs = [];
+            settings['native.executable'] = process.env.PLANTUML_TEST_BIN;
+            settings['native.args'] = [];
             fs.writeFileSync(path.join(dir, 'title.iuml'), 'title IncludedTitle');
             diagram.content = '@startuml\n!include title.iuml\nA -> B: [[https://example.org/ Hello]]\nnewpage\nB -> A: Bye\n@enduml';
             const [first, second, map] = await exportDiagram(diagram, 'svg', '', undefined).promise;
@@ -229,8 +289,8 @@ suite('PlantUML renderers', () => {
         });
 
         test('generates the remaining advertised formats with Native', async () => {
-            settings.bin = process.env.PLANTUML_TEST_BIN;
-            settings.binArgs = [];
+            settings['native.executable'] = process.env.PLANTUML_TEST_BIN;
+            settings['native.args'] = [];
             const renderer = appliedRender(diagram.parentUri);
             for (const [format, marker] of Object.entries({
                 eps: '%!PS', pdf: '%PDF', txt: 'Hello', utxt: 'Hello', latex: '\\documentclass',

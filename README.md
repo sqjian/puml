@@ -4,52 +4,31 @@ Preview and export PlantUML diagrams in VS Code with a local native executable o
 
 [![Build Status](https://github.com/sqjian/puml/actions/workflows/ci.yml/badge.svg)](https://github.com/sqjian/puml/actions/workflows/ci.yml)
 
-`puml` is an independent fork of [PlantUML by jebbs](https://github.com/qjebbs/vscode-plantuml) under the [MIT license](LICENSE.txt). It keeps the `plantuml.*` settings and commands. Disable the original extension before enabling this one to avoid duplicate commands.
+`puml` is an independent fork of [PlantUML by jebbs](https://github.com/qjebbs/vscode-plantuml) under the [MIT license](LICENSE.txt). Both extensions provide PlantUML language features, Markdown integration and an Alt+D shortcut. Enable one at a time if these overlap.
 
-## Upgrading to Native
+## Upgrading to 3.0
 
-Local rendering now runs a [PlantUML native executable](https://github.com/plantuml/plantuml/releases) that you install separately. Change an explicit `"plantuml.render": "Local"` to `"Native"`, or remove the setting to use the new default. Existing `PlantUMLServer` settings still work.
+**Update your settings and custom keybindings.** Version 3.0 reads only `puml.*` settings and registers only `puml.*` commands. It leaves your files untouched. See the [migration guide and complete mapping](MIGRATION.md) for the 19 settings and seven commands.
 
-Remove `plantuml.java`, `plantuml.jar`, `plantuml.commandArgs` and `plantuml.jarArgs` from your settings. Move any supported PlantUML options to `plantuml.binArgs`. Leave out JVM options.
+- If you used a server, set both `"puml.render": "server"` and `puml.server`. With only old settings, editor preview and export use the default local executable.
+- Move a custom executable path to `puml.native.executable` and its arguments to `puml.native.args`.
+- Use an array such as `[".puml", ".plantuml"]` in `puml.export.fileExtensions`.
+- Keep your existing diagram files, Markdown fences and `[plantuml]` editor settings.
 
 ## Features
 
-- Preview Diagram, Press <kbd>Alt</kbd> + <kbd>D</kbd> to start PlantUML preview (<kbd>option</kbd> + <kbd>D</kbd> on MacOS).
-    - Auto update.
-    - Zoom & scroll support.
-    - Multi-Page Diagram support.
-    - Instant preview, if diagram's been exported.
-    - Render with Native or PlantUMLServer.
-    - Snap to Border
-- Export Diagrams
-    - At cursor, in current file, in whole workspace, in workspace selected.
-    - Concurrent export.
-    - Generate URLs.
-    - Multi-Page Diagram support.
-    - Render with Native or PlantUMLServer.
-    - Image map (cmapx) support.
-- Editing Supports
-    - Format PlantUML code. (**Deprecated**)
-    - All type syntax highlight.
-    - All type snippets.
-    - Basic auto completion & macro signature support
-    - Symbol List support.
-- Others
-    - Multi-root Workspace Support.
-    - MarkDown integrating support. [View Demo](#markdown-integrating)
-    - Extracting source from images support.
-
->  Format PlantUML code is **Deprecated**. Don't depend on it, use it only when it works right. I had force disable it in auto-format cases (format on save).
+- Press **Alt+D** (**Option+D** on macOS) to preview the current diagram. Zoom, pan, navigate pages and refresh automatically as you edit.
+- Export a single diagram, a document, selected files or a workspace. Generate image maps and shareable URLs.
+- Edit diagrams with syntax highlighting, snippets, completions, macro signatures, diagnostics and document symbols. The manual formatter is deprecated.
+- [Preview diagrams in Markdown](#markdown-integration) and extract the source embedded in PNG files.
 
 ## Supported Formats
 
-`*.wsd`, `*.pu`, `*.puml`, `*.plantuml`, `*.iuml`
+`.puml` and `.plantuml` have the same editing, preview and export features. The extension also recognizes `.pu`, `.wsd` and `.iuml`. All use the `plantuml` language ID.
 
 ## How to install
 
-Launch VS Code Quick Open (Ctrl+P), paste the following command, and press enter.
-
-`ext install sqjian.puml`
+Open VS Code Quick Open with **Ctrl+P** (**Cmd+P** on macOS), enter `ext install sqjian.puml` and press Enter.
 
 ## Requirements
 
@@ -58,24 +37,24 @@ Use VS Code 1.74 or later. Virtual workspaces support editing. Rendering and fil
 ### Native (default)
 
 1. Download the **Executable (GraalVM native image)** archive for your operating system and CPU from [PlantUML releases](https://github.com/plantuml/plantuml/releases). Extract the archive on the machine where the VS Code extension runs, including when using SSH, WSL or a container.
-2. Add its directory to `PATH` and restart VS Code, or set `plantuml.bin` to the full path of `plantuml` (`plantuml.exe` on Windows). On macOS and Linux, ensure that the file is executable.
+2. Add its directory to `PATH` and restart VS Code, or set `puml.native.executable` to the full path of `plantuml` (`plantuml.exe` on Windows). On macOS and Linux, ensure that the file is executable.
 3. Install [Graphviz](https://graphviz.org/download/) if your diagrams need it. Open a diagram and press **Alt+D** (**Option+D** on macOS) to preview it.
 
-For example, to select a specific installation and pass a configuration file:
+This example selects a specific executable and passes a configuration file.
 
 ```json
 {
-  "plantuml.render": "Native",
-  "plantuml.bin": "/opt/plantuml/plantuml",
-  "plantuml.binArgs": ["-config", "/path/to/plantuml.config"]
+  "puml.render": "native",
+  "puml.native.executable": "/opt/plantuml/plantuml",
+  "puml.native.args": ["-config", "/path/to/plantuml.config"]
 }
 ```
 
-The extension runs the selected command directly. It does not download PlantUML or check how the command was built. If several commands share the same name, set `plantuml.bin` explicitly. If the command cannot start, the extension reports an error and keeps the diagram local.
+The extension runs the selected command directly. It does not download PlantUML or check how the command was built. If several commands share the same name, set `puml.native.executable` explicitly. If the command cannot start, the extension reports an error and keeps the diagram local.
 
-### PlantUMLServer
+### Server
 
-[Configure a PlantUML server](#use-plantuml-server-as-render) to preview and export without a local installation. The **Extract PlantUML Diagram Source from Image** command uses the local executable in either mode to read PNG metadata.
+[Configure a PlantUML server](#configure-plantuml-server) to preview and export without a local installation. The **Extract PlantUML Diagram Source from Image** command uses the local executable in either mode to read PNG metadata.
 
 ## Workspace Trust
 
@@ -85,49 +64,26 @@ Preview, export, URL generation, image source extraction, local includes and ext
 processes are disabled. After granting trust, retry the command or refresh the Markdown
 preview. The extension does not replay blocked actions.
 
-## Typical Files Organization
+## Workspace Layout
 
-- Default extension settings works for independent Plantuml projects.
-- If Plantuml files are only part of your project (as documetation), use `plantuml.diagramsRoot` and `plantuml.exportOutDir` to setting up the organization, for example:
+For a project with diagrams in a subdirectory, set the source and output paths relative to each workspace folder. The following example exports `docs/diagrams/src/api/checkout.puml` to `docs/diagrams/out/api/checkout/checkout.svg` when it contains one unnamed diagram.
 
 ```json
-"plantuml.diagramsRoot": "docs/diagrams/src",
-"plantuml.exportOutDir": "docs/diagrams/out"
+{
+  "puml.diagramsRoot": "docs/diagrams/src",
+  "puml.export.outDir": "docs/diagrams/out",
+  "puml.export.format": "svg",
+  "puml.includePaths": ["docs/diagrams/styles"]
+}
 ```
 
-You'll get export results like:
+Set `puml.export.includeFolderHierarchy` to `false` to omit `api/` and `puml.export.subfolder` to `false` to omit `checkout/`. The two options are independent.
 
-```
-Project Folder/
-  docs/
-    diagrams/
-      src/
-        architecture_overview.wsd
-      out/
-        architecture_overview/
-          architecture_overview.png
-  ...rest_of_your_project_folders/
-  ...rest_of_your_project_files 
-```
+## Include Files
 
-## Include Files Search Logic
+For a saved diagram, the extension searches the diagram's directory, then `puml.includePaths` in order, then `puml.diagramsRoot`. Use absolute paths or paths relative to the workspace folder. With multiple workspace folders, configure the paths for each folder.
 
-Latest version has changed the include files search logic once again.
-It is possible to configure includepaths now in settings.json.
-
-The new search order is as follows:
-1. The folder of the rendered file
-2. The `includepaths` as configured in settings.json
-```json
-"plantuml.includepaths": ["docs/diagrams/style","docs/diagrams/src"],
-```
-3. The `diagramsRoot`
-
-The setting `includeSearch` is not needed anymore, since the folder of the plantuml file and the `diagramsRoot` are always both in the include path.
-
-To new projects, it's recommended not to rely on `diagramsRoot` and configure all required `includepaths` explicitly.
-
-> Thanks [anotherandi](https://github.com/anotherandi) for the brilliant idea and implementation!
+Thanks to [anotherandi](https://github.com/anotherandi) for the original implementation.
 
 ## Preview Demos
 
@@ -171,6 +127,8 @@ Export diagram:
 
 ## Generate URLs
 
+Use `puml.urlCurrent` for the diagram at the cursor or `puml.urlDocument` for every diagram in the file. Both commands use `puml.server` and write the result to the **puml** output channel. Set `puml.url.result` to `plain` for one URL per line or keep `markdown` for image links.
+
 ![url demo](images/url_demo.gif)
 
 ## Extract Diagram Source
@@ -188,7 +146,7 @@ Because the formatter is not reliable enough according to user feedbacks.
 
 ![snippet demo](images/snippet_demo.gif "demo")
 
-This plugin integrates all type diagram snippets. They are splitted into 9 sections:
+The extension includes snippets for nine diagram categories.
 
 - `diagram`: snippets for general diagrams elements.
 - `activity`: snippets for activity diagrams.
@@ -200,9 +158,9 @@ This plugin integrates all type diagram snippets. They are splitted into 9 secti
 - `ui`: snippets for salt diagrams.
 - `egg`: snippets for some funny diagrams, like sudoku, earth.
 
-For exsample, type `acife` (short version) to trigge following snippet (`activity➤if・else`):
+Type `acife` to insert the `activity➤if・else` snippet.
 
-```plantumlcode
+```text
 if (cond1?) then (val1)
 
 else (val2)
@@ -222,24 +180,24 @@ Press `Ctrl+Shift+O` to list all diagrams in the file. You can name the diagram 
 
 ## About Render
 
-| Feature | Native | PlantUMLServer |
+| Feature | `native` | `server` |
 | --- | --- | --- |
-| Diagram preview and export | Local executable | HTTP requests to `plantuml.server` |
+| Diagram preview and export | Local executable | HTTP requests to `puml.server` |
 | Completion | Executable keywords plus built-in words, with built-in words available if the command fails | Built-in words |
 | Extract source from PNG | Local executable | Local executable, only when requested |
 
 Native supports multi-page diagrams, image maps and local `!include` files. HTML export embeds a rendered SVG image in a standalone page. Available formats depend on the installed executable and the diagram type.
 
-Markdown integration and diagram URL generation use `plantuml.server` independently of the preview and export mode.
+Markdown integration and diagram URL generation use `puml.server` independently of the preview and export mode.
 
-## Use PlantUML Server as Render
+## Configure PlantUML Server
 
-Use a server you trust with your diagrams and included files. For example, run [PlantUML Server](https://github.com/plantuml/plantuml-server) locally and add these settings:
+Use a server you trust with your diagrams and included files. To test with a local [PlantUML Server](https://github.com/plantuml/plantuml-server) on port 8080, use the following settings.
 
 ```json
 {
-  "plantuml.server": "http://localhost:8080",
-  "plantuml.render": "PlantUMLServer"
+  "puml.server": "http://localhost:8080",
+  "puml.render": "server"
 }
 ```
 
@@ -255,50 +213,53 @@ Translations are welcome. [lang.nls.json](https://github.com/sqjian/puml/blob/ma
 
 ![markdown demo](images/markdown_demo.png)
 
-Use a `plantuml`, `puml` or `uml` fenced code block and configure `plantuml.server` to display diagrams in VS Code's Markdown preview. The server receives diagram content, including expanded local includes, even if the editor preview uses Native. In Restricted Mode or without a configured server, the Markdown preview shows source text.
+Use `puml` or `plantuml` after a backtick or tilde fence. Both syntax highlighting and Markdown preview also recognize `uml`, `{puml}`, `{plantuml}` and `{uml}`.
 
-Include `@startuml` and `@enduml` to use the editor preview and export commands on the same diagram.
+````markdown
+```puml
+@startuml
+Alice -> Bob: Hello
+@enduml
+```
+
+~~~plantuml
+@startuml
+Bob -> Alice: Hello
+@enduml
+~~~
+````
+
+**Markdown preview uses `puml.server` even when `puml.render` is `native`.** The server receives diagram content, including expanded local includes. Leave the server unset to keep diagrams local. With no usable server or in Restricted Mode, the preview displays escaped source.
+
+For editor preview with **Alt+D** or the export commands, include `@startuml` and `@enduml` and place the cursor inside the diagram. These commands use `puml.render`.
 
 ## Extension Settings
 
-This extension contributes the following settings.
+Search for `@ext:sqjian.puml` in Settings. Paths and export options can vary by workspace folder. Preview controls and URL output preferences apply across the application.
 
-Render Select:
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `puml.render` | `"native"` | Use `native` or `server` for editor preview and export. |
+| `puml.server` | `""` | HTTP or HTTPS base URL for server rendering, Markdown preview and URL generation. |
+| `puml.diagramsRoot` | `""` | Source directory relative to the workspace folder. |
+| `puml.includePaths` | `[]` | Additional include directories in search order. |
+| `puml.native.executable` | `""` | Executable name or path. A blank value searches `PATH`. |
+| `puml.native.args` | `[]` | Additional arguments, one string per argument. |
+| `puml.export.format` | `""` | Choose a format at export time or set a supported format such as `svg`. |
+| `puml.export.outDir` | `"out"` | Output directory relative to the workspace folder. |
+| `puml.export.fileExtensions` | `[".puml", ".plantuml", ".pu", ".wsd", ".iuml"]` | File extensions to scan during folder exports. |
+| `puml.export.subfolder` | `true` | Create a directory named after each source file. |
+| `puml.export.includeFolderHierarchy` | `true` | Preserve the source directory hierarchy. |
+| `puml.export.concurrency` | `3` | Maximum number of concurrent native diagram exports. Use a positive integer. |
+| `puml.export.mapFile` | `false` | Export a clickable image map (`.cmapx`). |
+| `puml.preview.autoUpdate` | `true` | Refresh when the diagram changes. |
+| `puml.preview.snapIndicators` | `false` | Show edge indicators when snapping. |
+| `puml.preview.swapMouseButtons` | `false` | Swap the buttons for zoom and pan. |
+| `puml.url.format` | `""` | Choose a format each time or set `png`, `svg`, `txt` or `pdf`. |
+| `puml.url.result` | `"markdown"` | Output Markdown image links (`markdown`) or bare URLs (`plain`). |
+| `puml.diagnostics.warnOnUnnamedDiagram` | `true` | Warn about unnamed diagrams. |
 
-- `plantuml.render`: Select diagram render for both export and preview.
-
-PlantUMLServer Render Settings:
-
-- `plantuml.server`: PlantUML server to generate UML diagrams on-the-fly.
-
-Native Render Settings:
-
-- `plantuml.bin` specifies the executable path. Leave it empty to find `plantuml` on `PATH`. Relative paths such as `./tools/plantuml` resolve from the workspace folder.
-- `plantuml.binArgs` supplies additional command-line arguments as an array of strings, one per argument. The default is `[]`.
-- `plantuml.includepaths`: Specifies the include paths besides source folder and the `diagramsRoot`.
-
-Export Settings:
-
-- `plantuml.diagramsRoot`: Specifies where all diagram files located (relative to workspace folder).
-- `plantuml.exportOutDir`: Exported workspace diagrams will be organized in this directory  (relative path to workspace folder).
-- `plantuml.fileExtensions`: File extensions that find to export. Especially in workspace settings, you may add your own extensions so as to export diagrams in source code files, like ".java".
-- `plantuml.exportFormat`: format to export. default is not set, user may pick one format everytime exports. You can still set a format for it if you don't want to pick.
-- `plantuml.exportSubFolder`: export diagrams to a folder which has same name with host file.
--	`plantuml.exportIncludeFolderHeirarchy`: include folder heiracrchy between the root and the source diagram in the exported file path.
-- `plantuml.exportConcurrency` sets the maximum number of diagrams to export concurrently with Native. Use a positive integer.
-- `plantuml.exportMapFile`: Determine whether export image map (.cmapx) file when export.
-
-Preview Settings:
-
-- `plantuml.previewAutoUpdate` refreshes the preview after edits.
-- `plantuml.previewSnapIndicators` displays indicators at the edges of the preview.
-- `plantuml.previewSwapMouseButtons` swaps the mouse buttons for zooming and panning.
-
-Other Settings:
-
-- `plantuml.urlFormat`: URL format. Leave it blank to pick format everytime you generate a URL.
-- `plantuml.urlResult`: URL result type. Simple URL or ready for MarkDown use.
-- `plantuml.lintDiagramNoName`: Decides if it should lint when diagram is unmaned.
+`puml.export.fileExtensions` affects directory scans only. Add `".java"` or `".md"` to the array to find embedded diagrams. An empty array skips folder scans. Use `[".*"]` by itself to match `**/*.*`. You can still export explicitly selected files. These settings do not change file associations.
 
 ## Known Issues
 
@@ -316,7 +277,7 @@ Please post and view issues on [GitHub][issues]
 ## Translators
 
 - Japanese: [Kohei Arao](https://github.com/koara-local), [kannkyo](https://github.com/kannkyo)
-- Tranditional Chinese: [Alan Tsai](https://github.com/alantsai)
+- Traditional Chinese: [Alan Tsai](https://github.com/alantsai)
 - German: [Fabian F.](https://github.com/fur6y)
 - French: [Zepmanbc](https://github.com/Zepmanbc), [FlorianKempenich](https://github.com/FlorianKempenich)
 - Danish: [Mikkel O. Laursen](https://github.com/mikkel-ol)
@@ -346,7 +307,7 @@ Use Node.js 24.5 or later and the pnpm version pinned in `package.json`. Run
   executable. Set `VSCODE_VERSION` to select a specific release. On headless Linux, run `xvfb-run -a pnpm test`. Set
   `PLANTUML_TEST_BIN` to an installed PlantUML executable to enable the Native
   integration test. The other tests use a stand-in command and a loopback HTTP server.
-- `node scripts/test.js --smoke` checks activation in isolated VS Code profiles after compilation. Use this entry point for VS Code 1.74.0. The full Mocha suite targets stable VS Code.
+- `node scripts/test.js --smoke` checks activation, Markdown highlighting, workspace trust and multi-root migration in isolated VS Code profiles after compilation. Use this entry point for VS Code 1.74.0. The full Mocha suite targets stable VS Code.
 - `pnpm package` builds a VSIX in the repository root. CI extracts the same VSIX
   and sets `EXTENSION_PATH` to the extracted extension directory for testing.
 

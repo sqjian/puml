@@ -32,9 +32,7 @@ export function getContentWithInclude(diagram: Diagram): string {
     } else {
         _route = [];
     }
-    // console.log('Start from:', _route[0]);
-    let searchPaths = getSearchPaths(diagram.parentUri);
-    return resolveInclude(diagram.lines, searchPaths);
+    return resolveInclude(diagram.lines, getSearchPaths(diagram.parentUri, diagram.dir));
 }
 
 function resolveInclude(content: string | string[], searchPaths: string[]): string {
@@ -58,16 +56,21 @@ function resolveInclude(content: string | string[], searchPaths: string[]): stri
     return processedLines.join('\n');
 }
 
-function getSearchPaths(uri: vscode.Uri): string[] {
-    let searchPaths: string[] = []
-    if (uri) {
-        searchPaths.push(path.dirname(uri.fsPath));
+// Use the same order and base directory for the native include path and expanded server input.
+export function getSearchPaths(uri: vscode.Uri, directory?: string): string[] {
+    const source = directory || (uri?.scheme === 'file' ? path.dirname(uri.fsPath) : undefined);
+    const folder = uri && vscode.workspace.getWorkspaceFolder(uri);
+    const base = folder?.uri.fsPath || source;
+    const paths = new Set<string>();
+    if (source && path.isAbsolute(source)) paths.add(source);
+    for (const dir of config.includePaths(uri)) {
+        if (!dir) continue;
+        if (path.isAbsolute(dir)) paths.add(dir);
+        else if (base) paths.add(path.resolve(base, dir));
     }
-    searchPaths.push(...config.includepaths(uri ?? null));
-    let diagramsRoot = config.diagramsRoot(uri);
-    if (diagramsRoot)
-        searchPaths.push(diagramsRoot.fsPath);
-    return Array.from(new Set(searchPaths));
+    const root = config.diagramsRoot(uri);
+    if (root) paths.add(root.fsPath);
+    return [...paths];
 }
 
 function findFile(file: string, searchPaths: string[]): string {

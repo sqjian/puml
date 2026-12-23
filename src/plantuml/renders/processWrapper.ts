@@ -8,7 +8,7 @@ import { RenderError } from './interfaces';
 /** Run the configured executable directly. Only rendering tasks need to track cancellation. */
 export function runPlantUML(uri: Uri, args: string[], input = '', processes?: ChildProcess[]): Promise<Buffer> {
     requireRenderAccess(uri);
-    const bin = config.bin(uri);
+    const bin = config.native.executable(uri);
     return new Promise((resolve, reject) => {
         const stdout: Buffer[] = [];
         const stderr: Buffer[] = [];
@@ -16,7 +16,7 @@ export function runPlantUML(uri: Uri, args: string[], input = '', processes?: Ch
 
         let child: ChildProcess;
         try {
-            child = spawn(bin, [...config.binArgs(uri), ...args]);
+            child = spawn(bin, [...config.native.args(uri), ...args]);
         } catch (err) {
             fail(localize(5, bin, err.message));
             return;

@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { showMessagePanel, parseError } from '../plantuml/tools';
 import { formatRules } from '../plantuml/formatRules';
 import * as fmt from '../plantuml/formatter/formatter';
-import { languageid } from '../plantuml/common';
+import { languageId } from '../plantuml/common';
 
 export class Formatter extends vscode.Disposable implements vscode.DocumentFormattingEditProvider {
     private _formatter: fmt.Formatter;
@@ -20,7 +20,7 @@ export class Formatter extends vscode.Disposable implements vscode.DocumentForma
         this._disposables.push(
             vscode.languages.registerDocumentFormattingEditProvider(
                 [
-                    { scheme: '*', language: languageid },
+                    { scheme: '*', language: languageId },
                 ],
                 this
             )

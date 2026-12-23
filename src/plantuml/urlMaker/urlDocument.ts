@@ -6,9 +6,9 @@ import { diagramsOf, currentDiagram } from '../diagram/tools';
 import { config } from '../config';
 import { outputPanel, localize, bar } from '../common';
 import { plantumlServer } from '../renders/plantumlServer';
-import { MakeDiagramsURL } from './urlMaker';
+import { makeDiagramsUrl } from './urlMaker';
 
-export async function makeDocumentURL(all: boolean) {
+export async function makeDocumentUrl(all: boolean) {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
         vscode.window.showWarningMessage(localize(14));
@@ -20,7 +20,8 @@ export async function makeDocumentURL(all: boolean) {
         void vscode.window.showWarningMessage(localize(53));
         return;
     }
-    let format = config.urlFormat;
+    const resultType = config.url.result();
+    let format: string = config.url.format();
     if (!format) {
         format = await vscode.window.showQuickPick(plantumlServer.formats());
         if (!format) return;
@@ -41,26 +42,15 @@ export async function makeDocumentURL(all: boolean) {
         diagrams.push(dg);
         editor.selections = [new vscode.Selection(dg.start, dg.end)];
     }
-    let results: ReturnType<typeof MakeDiagramsURL>;
+    let results: ReturnType<typeof makeDiagramsUrl>;
     try {
-        results = MakeDiagramsURL(diagrams, format, bar);
+        results = makeDiagramsUrl(diagrams, format, bar);
     } finally {
         bar.hide();
     }
 
-    outputPanel.clear();
-    results.map(result => {
-        outputPanel.appendLine(result.name);
-        if (config.urlResult == "MarkDown") {
-            result.urls.forEach(url => {
-                outputPanel.appendLine(`\n![${result.name}](${url} "${result.name}")`);
-            });
-        } else {
-            result.urls.forEach(url => {
-                outputPanel.appendLine(url);
-            });
-        }
-        outputPanel.appendLine("");
-    });
+    const links = results.flatMap(({ name, urls }) => urls.map(url =>
+        resultType === 'markdown' ? `![${name}](${url} "${name}")` : url));
+    outputPanel.replace(links.join(resultType === 'markdown' ? '\n\n' : '\n') + '\n');
     outputPanel.show();
 }

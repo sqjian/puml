@@ -4,7 +4,7 @@ import { Diagram } from '../plantuml/diagram/diagram';
 import { currentDiagram } from '../plantuml/diagram/tools';
 import { canRender } from '../plantuml/access';
 import { config } from '../plantuml/config';
-import { localize } from '../plantuml/common';
+import { commandIds, localize } from '../plantuml/common';
 import { parseError, calculateExportPath, addFileIndex, showMessagePanel } from '../plantuml/tools';
 import { exportToBuffer } from '../plantuml/exporter/exportToBuffer';
 import { Preview, UI } from '../ui/ui';
@@ -16,7 +16,7 @@ export function previewImage(buffer: Buffer): string | undefined {
 }
 
 export class Previewer implements vscode.Disposable {
-    private readonly command = vscode.commands.registerCommand('plantuml.preview', () => this.update(true));
+    private readonly command = vscode.commands.registerCommand(commandIds.preview, () => this.update(true));
     private readonly ui: UI;
 
     constructor(extension: vscode.Uri) {
@@ -38,8 +38,8 @@ export class Previewer implements vscode.Disposable {
             id: JSON.stringify([diagram.parentUri.toString(), diagram.start.line]),
             pages: [],
             settings: {
-                showSnapIndicators: config.previewSnapIndicators,
-                swapMouseButtons: config.previewSwapMouseButtons,
+                showSnapIndicators: config.preview.snapIndicators(),
+                swapMouseButtons: config.preview.swapMouseButtons(),
             }
         };
         try {
@@ -106,10 +106,10 @@ export class Previewer implements vscode.Disposable {
         };
         this.watchers.push(
             vscode.workspace.onDidChangeTextDocument(e => {
-                if (e.contentChanges.length && config.previewAutoUpdate && e.document === vscode.window.activeTextEditor?.document) schedule();
+                if (e.contentChanges.length && config.preview.autoUpdate() && e.document === vscode.window.activeTextEditor?.document) schedule();
             }),
             vscode.window.onDidChangeTextEditorSelection(e => {
-                if (!config.previewAutoUpdate || e.textEditor !== vscode.window.activeTextEditor) return;
+                if (!config.preview.autoUpdate() || e.textEditor !== vscode.window.activeTextEditor) return;
                 const diagram = currentDiagram();
                 if (diagram && !this.rendered?.isEqual(diagram)) schedule();
             }),

@@ -9,7 +9,7 @@ import { Diagram } from './diagram/diagram';
 * @param format render format
 * @return string of URL
 */
-export function makePlantumlURL(server: string, diagram: Diagram, format: string, index: number): string {
+export function makePlantUmlUrl(server: string, diagram: Diagram, format: string, index: number): string {
     let components = [server.replace(/^\/|\/$/g, ""), format];
     // Omit index in URL if possible
     // Partially compatible with kroki server (#302)

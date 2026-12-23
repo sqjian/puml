@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
-import { localize, languageid, bar } from '../common';
+import { localize, languageId, bar } from '../common';
 import { runPlantUML } from '../renders/processWrapper';
 import { showMessagePanel } from '../tools';
 
@@ -34,7 +34,7 @@ export async function extractSource() {
     }
     if (sources.length) {
         const doc = await vscode.workspace.openTextDocument({
-            language: languageid,
+            language: languageId,
             content: sources.join('\n')
         });
         await vscode.window.showTextDocument(doc);

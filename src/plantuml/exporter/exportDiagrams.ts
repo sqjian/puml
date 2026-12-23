@@ -14,8 +14,8 @@ export async function exportDiagrams(diagrams: Diagram[], format: string, bar: v
     if (!diagrams.length) return [];
     for (const diagram of diagrams) requireRenderAccess(diagram.parentUri);
     const uri = diagrams[0].parentUri;
-    const limit = appliedRender(uri).limitConcurrency() ? config.exportConcurrency(uri) : diagrams.length;
-    const workers = Math.min(diagrams.length, Math.max(1, Math.floor(limit) || 1));
+    const limit = appliedRender(uri).limitConcurrency() ? config.export.concurrency(uri) : diagrams.length;
+    const workers = Math.min(diagrams.length, limit);
     const errors: RenderError[] = [];
     const results: Buffer[][] = [];
     let next = 0;

@@ -30,7 +30,7 @@ export function exportDiagram(diagram: Diagram, format: string, savePath: string
         return combine(renderTask, mapTask);
     }
 
-    if (!config.exportMapFile(diagram.parentUri)) return renderTask;
+    if (!config.export.mapFile(diagram.parentUri)) return renderTask;
 
     let bsName = path.basename(savePath);
     let ext = path.extname(savePath);

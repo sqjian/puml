@@ -1,6 +1,6 @@
 {
     "fileTypes": [],
-    "injectionSelector": "L:markup.fenced_code.block.markdown",
+    "injectionSelector": "L:markup.fenced_code.block.markdown - meta.embedded",
     "patterns": [
         {
             "include": "#plantuml-code-block"
@@ -8,7 +8,8 @@
     ],
     "repository": {
         "plantuml-code-block": {
-            "begin": "plantuml(\\s+[^`~]*)?$",
+            "comment": "Only at the end of the Markdown opening delimiter, never on a new line in the body.",
+            "begin": "\\G(?!^)(?:plantuml|puml|uml|\\{(?:plantuml|puml|uml)\\})(?:[ \\t]+.*)?$",
             "end": "(^|\\G)(?=\\s*[`~]{3,}\\s*$)",
             "patterns": [
                 {

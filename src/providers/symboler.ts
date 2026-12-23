@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { diagramsOf } from '../plantuml/diagram/tools'
-import { languageid } from '../plantuml/common';
+import { languageId } from '../plantuml/common';
 
 export class Symbol extends vscode.Disposable implements vscode.DocumentSymbolProvider {
     private _disposables: vscode.Disposable[] = [];
@@ -8,7 +8,7 @@ export class Symbol extends vscode.Disposable implements vscode.DocumentSymbolPr
     constructor() {
         super(() => this.dispose());
         let sel: vscode.DocumentSelector = [
-            { scheme: '*', language: languageid },
+            { scheme: '*', language: languageId },
             { scheme: 'file', language: 'markdown' },
             { scheme: 'file', language: 'c' },
             { scheme: 'file', language: 'csharp' },

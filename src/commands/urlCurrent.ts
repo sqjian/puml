@@ -1,11 +1,11 @@
 import { Command } from './common';
-import { makeDocumentURL } from '../plantuml/urlMaker/urlDocument';
+import { makeDocumentUrl } from '../plantuml/urlMaker/urlDocument';
 
-export class CommandURLCurrent extends Command {
+export class CommandUrlCurrent extends Command {
     async execute() {
-        await makeDocumentURL(false);
+        await makeDocumentUrl(false);
     }
     constructor() {
-        super("plantuml.URLCurrent");
+        super('urlCurrent');
     }
 }

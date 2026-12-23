@@ -1,12 +1,12 @@
 import * as vscode from 'vscode';
 import { Command } from './common';
-import { exportWorkSpace } from '../plantuml/exporter/exportWorkSpace';
+import { exportWorkspace } from '../plantuml/exporter/workspace';
 
 export class CommandExportWorkspace extends Command {
-    async execute(target:vscode.Uri, all:vscode.Uri[]) {
-        await exportWorkSpace(target,all);
+    async execute(target: vscode.Uri, all: vscode.Uri[]) {
+        await exportWorkspace(target, all);
     }
     constructor() {
-        super("plantuml.exportWorkspace");
+        super('exportWorkspace');
     }
 }

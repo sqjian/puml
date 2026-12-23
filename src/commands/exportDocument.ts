@@ -6,6 +6,6 @@ export class CommandExportDocument extends Command {
         await exportDocument(true);
     }
     constructor() {
-        super("plantuml.exportDocument");
+        super('exportDocument');
     }
 }

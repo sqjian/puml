@@ -1,8 +1,14 @@
 # puml Changelog
 
-## Unreleased
+## puml 3.0.0
 
-- Raised the minimum VS Code version to 1.74. Existing command IDs, settings and PlantUML file extensions are unchanged.
+- **Breaking change.** Settings and commands now use `puml.*`. Update user, workspace and folder settings, keybindings and command integrations using the [2.x migration guide](MIGRATION.md). The extension ignores old keys and leaves your files untouched.
+- Grouped settings under `native`, `export`, `preview`, `url` and `diagnostics`. Use `native` or `server` for rendering and `markdown` or `plain` for URL output. Plain output contains one URL per line. The URL format setting now includes PDF.
+- Resolved Markdown servers and relative include paths per workspace folder. Toggling `puml.diagnostics.warnOnUnnamedDiagram` now updates open diagrams immediately.
+- Fixed native export concurrency when the first workspace folder uses a server.
+- Changed `puml.export.fileExtensions` to an array. Use `[]` to skip folder scans or `[".*"]` for the previous `**/*.*` pattern. Selecting a file explicitly still works.
+- Kept the `plantuml` language ID and all five file extensions. Added the `puml` language alias and matched Markdown highlighting to preview support for `puml`, `plantuml`, `uml` and their braced forms.
+- Raised the minimum VS Code version to 1.74.
 - Kept Alt+D available across text editor languages in trusted workspaces and grouped PlantUML actions in the editor menu.
 - Preserved editing in Restricted Mode and virtual workspaces. Rendering, includes, exports, URL generation and image extraction require trust and a file-based environment.
 - Isolated diagram content from preview scripts, restricted external links to HTTP and HTTPS, and escaped Markdown source when rendering is unavailable.

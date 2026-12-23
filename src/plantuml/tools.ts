@@ -4,6 +4,7 @@ import * as path from 'path';
 import { RenderError } from './renders/interfaces';
 import { Diagram } from './diagram/diagram';
 import { config } from './config';
+import { ConfigurationError } from './configReader';
 import { outputPanel } from './common';
 import { HTTPError } from './renders/httpErrors';
 
@@ -16,7 +17,9 @@ export function parseError(error: any): RenderError[] {
     let nb = Buffer.alloc(0);
     if (typeof (error) === "string") {
         return [<RenderError>{ error: error, out: nb }];
-    } else if (error instanceof TypeError || error instanceof Error) {
+    } else if (error instanceof ConfigurationError) {
+        return [{ error: error.message, out: nb }];
+    } else if (error instanceof Error) {
         let err = error as TypeError;
         return [<RenderError>{ error: err.stack, out: nb }];
     } else if (error instanceof HTTPError) {
@@ -70,14 +73,14 @@ export function calculateExportPath(diagram: Diagram, format: string): string {
 
     let exportDir = "";
     let folder = vscode.workspace.getWorkspaceFolder(diagram.parentUri);
-    if (folder && !config.exportIncludeFolderHeirarchy(diagram.parentUri)) {
-        exportDir = config.exportOutDir(diagram.parentUri).fsPath;
+    if (folder && !config.export.includeFolderHierarchy(diagram.parentUri)) {
+        exportDir = config.export.outDir(diagram.parentUri).fsPath;
     } else if (folder) {
         let wkdir = folder ? folder.uri.fsPath : "";
         let diagramsRoot = config.diagramsRoot(diagram.parentUri).fsPath;
-        let outDir = config.exportOutDir(diagram.parentUri).fsPath;
+        let outDir = config.export.outDir(diagram.parentUri).fsPath;
         if (diagramsRoot && isSubPath(diagram.path, diagramsRoot)) {
-            // If current document is in diagramsRoot, organize exports in exportOutDir.
+            // Preserve the path relative to the diagram root under the output directory.
             exportDir = path.join(outDir, path.relative(diagramsRoot, diagram.dir));
         } else if (wkdir && isSubPath(diagram.path, wkdir)) {
             // If current document is in WorkspaceFolder, organize exports in %outDir%/_WorkspaceFolder_.
@@ -88,7 +91,7 @@ export function calculateExportPath(diagram: Diagram, format: string): string {
         exportDir = diagram.dir;
     }
 
-    if (config.exportSubFolder(diagram.parentUri)) {
+    if (config.export.subfolder(diagram.parentUri)) {
         exportDir = path.join(exportDir, diagram.fileName);
     }
     return path.join(exportDir, diagram.name + "." + format);

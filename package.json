@@ -3,7 +3,7 @@
   "displayName": "puml",
   "description": "Preview and export PlantUML diagrams with a local native executable or PlantUML Server.",
   "icon": "images/icon.png",
-  "version": "2.18.2",
+  "version": "3.0.0",
   "packageManager": "pnpm@11.9.0",
   "publisher": "sqjian",
   "engines": {
@@ -38,7 +38,8 @@
           ".iuml"
         ],
         "aliases": [
-          "PlantUML"
+          "PlantUML",
+          "puml"
         ],
         "configuration": "./language-configuration.json"
       }
@@ -62,127 +63,127 @@
     ],
     "commands": [
       {
-        "command": "plantuml.exportCurrent",
-        "title": "%plantuml.exportCurrent.title%",
-        "category": "PlantUML",
+        "command": "puml.exportCurrent",
+        "title": "%puml.exportCurrent.title%",
+        "category": "puml",
         "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
-        "command": "plantuml.exportDocument",
-        "title": "%plantuml.exportDocument.title%",
-        "category": "PlantUML",
+        "command": "puml.exportDocument",
+        "title": "%puml.exportDocument.title%",
+        "category": "puml",
         "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
-        "command": "plantuml.exportWorkspace",
-        "title": "%plantuml.exportWorkspace.title%",
-        "category": "PlantUML",
+        "command": "puml.exportWorkspace",
+        "title": "%puml.exportWorkspace.title%",
+        "category": "puml",
         "enablement": "isWorkspaceTrusted && !virtualWorkspace && workspaceFolderCount > 0"
       },
       {
-        "command": "plantuml.preview",
-        "title": "%plantuml.preview.title%",
-        "category": "PlantUML",
+        "command": "puml.preview",
+        "title": "%puml.preview.title%",
+        "category": "puml",
         "icon": "$(open-preview)",
         "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
-        "command": "plantuml.URLCurrent",
-        "title": "%plantuml.URLCurrent.title%",
-        "category": "PlantUML",
+        "command": "puml.urlCurrent",
+        "title": "%puml.urlCurrent.title%",
+        "category": "puml",
         "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
-        "command": "plantuml.URLDocument",
-        "title": "%plantuml.URLDocument.title%",
-        "category": "PlantUML",
+        "command": "puml.urlDocument",
+        "title": "%puml.urlDocument.title%",
+        "category": "puml",
         "enablement": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
       },
       {
-        "command": "plantuml.extractSource",
-        "title": "%plantuml.extractSource.title%",
-        "category": "PlantUML",
+        "command": "puml.extractSource",
+        "title": "%puml.extractSource.title%",
+        "category": "puml",
         "enablement": "isWorkspaceTrusted && !virtualWorkspace"
       }
     ],
     "menus": {
       "editor/context": [
         {
-          "submenu": "plantuml.actions",
+          "submenu": "puml.actions",
           "when": "editorLangId == plantuml && isWorkspaceTrusted && !virtualWorkspace",
           "group": "1_modification"
         }
       ],
       "explorer/context": [
         {
-          "command": "plantuml.exportWorkspace",
-          "group": "PlantUML",
+          "command": "puml.exportWorkspace",
+          "group": "puml",
           "when": "isWorkspaceTrusted && !virtualWorkspace && resourceScheme == file && (explorerResourceIsFolder || resourceLangId == plantuml)"
         }
       ],
       "editor/title": [
         {
           "when": "editorLangId == plantuml && isWorkspaceTrusted && !virtualWorkspace",
-          "command": "plantuml.preview",
+          "command": "puml.preview",
           "group": "navigation"
         }
       ],
-      "plantuml.actions": [
+      "puml.actions": [
         {
-          "command": "plantuml.preview",
+          "command": "puml.preview",
           "group": "1_preview@0"
         },
         {
-          "command": "plantuml.exportCurrent",
+          "command": "puml.exportCurrent",
           "group": "2_export@1"
         },
         {
-          "command": "plantuml.exportDocument",
+          "command": "puml.exportDocument",
           "group": "2_export@2"
         },
         {
-          "command": "plantuml.URLCurrent",
+          "command": "puml.urlCurrent",
           "group": "3_url@3"
         },
         {
-          "command": "plantuml.URLDocument",
+          "command": "puml.urlDocument",
           "group": "3_url@4"
         }
       ],
       "commandPalette": [
         {
-          "command": "plantuml.exportCurrent",
+          "command": "puml.exportCurrent",
           "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
         },
         {
-          "command": "plantuml.exportDocument",
+          "command": "puml.exportDocument",
           "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
         },
         {
-          "command": "plantuml.exportWorkspace",
+          "command": "puml.exportWorkspace",
           "when": "isWorkspaceTrusted && !virtualWorkspace && workspaceFolderCount > 0"
         },
         {
-          "command": "plantuml.preview",
+          "command": "puml.preview",
           "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
         },
         {
-          "command": "plantuml.URLCurrent",
+          "command": "puml.urlCurrent",
           "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
         },
         {
-          "command": "plantuml.URLDocument",
+          "command": "puml.urlDocument",
           "when": "isWorkspaceTrusted && !virtualWorkspace && editorIsOpen"
         },
         {
-          "command": "plantuml.extractSource",
+          "command": "puml.extractSource",
           "when": "isWorkspaceTrusted && !virtualWorkspace"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "plantuml.preview",
+        "command": "puml.preview",
         "key": "Alt+d",
         "when": "editorTextFocus && isWorkspaceTrusted"
       }
@@ -227,9 +228,55 @@
     ],
     "configuration": {
       "type": "object",
-      "title": "%plantuml.configuration.configTitle%",
+      "title": "%puml.configuration.configTitle%",
       "properties": {
-        "plantuml.exportFormat": {
+        "puml.render": {
+          "type": "string",
+          "scope": "machine-overridable",
+          "default": "native",
+          "enum": [
+            "native",
+            "server"
+          ],
+          "description": "%puml.configuration.render%"
+        },
+        "puml.server": {
+          "type": "string",
+          "scope": "machine-overridable",
+          "default": "",
+          "description": "%puml.configuration.server%"
+        },
+        "puml.diagramsRoot": {
+          "type": "string",
+          "scope": "resource",
+          "default": "",
+          "description": "%puml.configuration.diagramsRoot%"
+        },
+        "puml.includePaths": {
+          "type": "array",
+          "scope": "resource",
+          "default": [],
+          "description": "%puml.configuration.includePaths%",
+          "items": {
+            "type": "string"
+          }
+        },
+        "puml.native.executable": {
+          "type": "string",
+          "scope": "machine-overridable",
+          "default": "",
+          "description": "%puml.configuration.native.executable%"
+        },
+        "puml.native.args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "scope": "resource",
+          "default": [],
+          "description": "%puml.configuration.native.args%"
+        },
+        "puml.export.format": {
           "type": "string",
           "scope": "resource",
           "default": "",
@@ -248,91 +295,84 @@
             "latex",
             "latex:nopreamble"
           ],
-          "description": "%plantuml.configuration.exportFormat%"
+          "description": "%puml.configuration.export.format%"
         },
-        "plantuml.bin": {
-          "type": "string",
-          "scope": "machine-overridable",
-          "default": "",
-          "description": "%plantuml.configuration.bin%"
-        },
-        "plantuml.binArgs": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "scope": "resource",
-          "default": [],
-          "description": "%plantuml.configuration.binArgs%"
-        },
-        "plantuml.diagramsRoot": {
-          "type": "string",
-          "scope": "resource",
-          "default": "",
-          "description": "%plantuml.configuration.diagramsRoot%"
-        },
-        "plantuml.fileExtensions": {
-          "type": "string",
-          "scope": "resource",
-          "default": ".wsd,.pu,.puml,.plantuml,.iuml",
-          "description": "%plantuml.configuration.fileExtensions%"
-        },
-        "plantuml.exportSubFolder": {
-          "type": "boolean",
-          "scope": "resource",
-          "default": true,
-          "description": "%plantuml.configuration.exportSubFolder%"
-        },
-        "plantuml.exportIncludeFolderHeirarchy": {
-          "type": "boolean",
-          "scope": "resource",
-          "default": true,
-          "description": "%plantuml.configuration.exportIncludeFolderHeirarchy%"
-        },
-        "plantuml.exportConcurrency": {
-          "type": "integer",
-          "scope": "machine-overridable",
-          "default": 3,
-          "description": "%plantuml.configuration.exportConcurrency%",
-          "minimum": 1
-        },
-        "plantuml.exportOutDir": {
+        "puml.export.outDir": {
           "type": "string",
           "scope": "resource",
           "default": "out",
-          "description": "%plantuml.configuration.exportOutDir%"
+          "description": "%puml.configuration.export.outDir%"
         },
-        "plantuml.exportMapFile": {
+        "puml.export.fileExtensions": {
+          "type": "array",
+          "scope": "resource",
+          "default": [
+            ".puml",
+            ".plantuml",
+            ".pu",
+            ".wsd",
+            ".iuml"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^\\.(?:\\w+|\\*)$"
+          },
+          "anyOf": [
+            {
+              "maxItems": 1
+            },
+            {
+              "items": {
+                "pattern": "^\\.\\w+$"
+              }
+            }
+          ],
+          "description": "%puml.configuration.export.fileExtensions%"
+        },
+        "puml.export.subfolder": {
+          "type": "boolean",
+          "scope": "resource",
+          "default": true,
+          "description": "%puml.configuration.export.subfolder%"
+        },
+        "puml.export.includeFolderHierarchy": {
+          "type": "boolean",
+          "scope": "resource",
+          "default": true,
+          "description": "%puml.configuration.export.includeFolderHierarchy%"
+        },
+        "puml.export.concurrency": {
+          "type": "integer",
+          "scope": "machine-overridable",
+          "default": 3,
+          "description": "%puml.configuration.export.concurrency%",
+          "minimum": 1
+        },
+        "puml.export.mapFile": {
           "type": "boolean",
           "scope": "resource",
           "default": false,
-          "description": "%plantuml.configuration.exportMapFile%"
+          "description": "%puml.configuration.export.mapFile%"
         },
-        "plantuml.previewAutoUpdate": {
+        "puml.preview.autoUpdate": {
           "type": "boolean",
           "scope": "application",
           "default": true,
-          "description": "%plantuml.configuration.previewAutoUpdate%"
+          "description": "%puml.configuration.preview.autoUpdate%"
         },
-        "plantuml.previewSnapIndicators": {
+        "puml.preview.snapIndicators": {
           "type": "boolean",
           "scope": "application",
           "default": false,
-          "description": "%plantuml.configuration.previewSnapIndicators%"
+          "description": "%puml.configuration.preview.snapIndicators%"
         },
-        "plantuml.previewSwapMouseButtons": {
+        "puml.preview.swapMouseButtons": {
           "type": "boolean",
           "scope": "application",
           "default": false,
-          "description": "%plantuml.configuration.previewSwapMouseButtons%"
+          "description": "%puml.configuration.preview.swapMouseButtons%"
         },
-        "plantuml.server": {
-          "type": "string",
-          "scope": "machine-overridable",
-          "default": "",
-          "description": "%plantuml.configuration.server%"
-        },
-        "plantuml.urlFormat": {
+        "puml.url.format": {
           "type": "string",
           "scope": "application",
           "default": "",
@@ -340,69 +380,51 @@
             "",
             "png",
             "svg",
-            "txt"
+            "txt",
+            "pdf"
           ],
-          "description": "%plantuml.configuration.urlFormat%"
+          "description": "%puml.configuration.url.format%"
         },
-        "plantuml.urlResult": {
+        "puml.url.result": {
           "type": "string",
           "scope": "application",
-          "default": "MarkDown",
+          "default": "markdown",
           "enum": [
-            "MarkDown",
-            "SimpleURL"
+            "markdown",
+            "plain"
           ],
-          "description": "%plantuml.configuration.urlResult%"
+          "description": "%puml.configuration.url.result%"
         },
-        "plantuml.render": {
-          "type": "string",
-          "scope": "machine-overridable",
-          "default": "Native",
-          "enum": [
-            "Native",
-            "PlantUMLServer"
-          ],
-          "description": "%plantuml.configuration.render%"
-        },
-        "plantuml.includepaths": {
-          "type": "array",
-          "scope": "resource",
-          "default": [],
-          "description": "%plantuml.configuration.includepaths%",
-          "items": {
-            "type": "string"
-          }
-        },
-        "plantuml.lintDiagramNoName": {
+        "puml.diagnostics.warnOnUnnamedDiagram": {
           "type": "boolean",
           "scope": "resource",
           "default": true,
-          "description": "%plantuml.configuration.lintDiagramNoName%"
+          "description": "%puml.configuration.diagnostics.warnOnUnnamedDiagram%"
         }
       }
     },
     "markdown.markdownItPlugins": true,
     "submenus": [
       {
-        "id": "plantuml.actions",
-        "label": "PlantUML"
+        "id": "puml.actions",
+        "label": "puml"
       }
     ]
   },
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "%plantuml.untrusted.description%",
+      "description": "%puml.untrusted.description%",
       "restrictedConfigurations": [
-        "plantuml.bin",
-        "plantuml.binArgs",
-        "plantuml.includepaths",
-        "plantuml.server"
+        "puml.native.executable",
+        "puml.native.args",
+        "puml.includePaths",
+        "puml.server"
       ]
     },
     "virtualWorkspaces": {
       "supported": "limited",
-      "description": "%plantuml.virtual.description%"
+      "description": "%puml.virtual.description%"
     }
   },
   "extensionKind": [

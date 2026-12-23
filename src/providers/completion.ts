@@ -3,7 +3,7 @@ import { languageCompletions } from '../plantuml/intellisense/languageCompletion
 import { MacroCompletionItems } from '../plantuml/intellisense/macroCompletion';
 import { diagramAt } from '../plantuml/diagram/tools';
 import { VariableCompletionItems } from '../plantuml/intellisense/variableCompletion';
-import { languageid } from '../plantuml/common';
+import { languageId } from '../plantuml/common';
 
 export class Completion extends vscode.Disposable implements vscode.CompletionItemProvider {
     private _disposables: vscode.Disposable[] = [];
@@ -11,7 +11,7 @@ export class Completion extends vscode.Disposable implements vscode.CompletionIt
     constructor() {
         super(() => this.dispose());
         let sel: vscode.DocumentSelector = [
-            { scheme: '*', language: languageid },
+            { scheme: '*', language: languageId },
         ];
         this._disposables.push(
             vscode.languages.registerCompletionItemProvider(sel, this)

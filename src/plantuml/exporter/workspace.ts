@@ -7,7 +7,7 @@ import { showMessagePanel, StopWatch } from '../tools';
 import { exportFiles } from './exportURIs';
 import { FileAndFormat } from './exportURI';
 
-export async function exportWorkSpace(target?: vscode.Uri, selection?: vscode.Uri[]) {
+export async function exportWorkspace(target?: vscode.Uri, selection?: vscode.Uri[]) {
     const folders = vscode.workspace.workspaceFolders;
     if (!folders?.length) return;
     const roots = selection?.length ? selection : target ? [target] :
@@ -17,13 +17,16 @@ export async function exportWorkSpace(target?: vscode.Uri, selection?: vscode.Ur
         if (!(uri instanceof vscode.Uri) || !canRender(uri) || uri.scheme !== 'file') continue;
         const stat = await vscode.workspace.fs.stat(uri);
         if (stat.type & vscode.FileType.Directory) {
-            const pattern = new vscode.RelativePattern(uri, '**/*' + config.fileExtensions(uri));
+            const extensions = config.export.fileExtensions(uri);
+            if (!extensions.length) continue;
+            const suffix = extensions.length === 1 ? extensions[0] : '{' + extensions.join(',') + '}';
+            const pattern = new vscode.RelativePattern(uri, '**/*' + suffix);
             for (const file of await vscode.workspace.findFiles(pattern, null)) unique.set(file.toString(), file);
         } else {
             unique.set(uri.toString(), uri);
         }
     }
-    const files: FileAndFormat[] = [...unique.values()].map(uri => ({ uri, format: config.exportFormat(uri) }));
+    const files: FileAndFormat[] = [...unique.values()].map(uri => ({ uri, format: config.export.format(uri) }));
     if (!files.length) {
         void vscode.window.showInformationMessage(localize(8));
         return;

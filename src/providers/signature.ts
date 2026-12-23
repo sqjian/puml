@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { macrosOf, macroCallOf, MacroCallInfo, MacroDefinition } from '../plantuml/intellisense/macros'
-import { languageid } from '../plantuml/common';
+import { languageId } from '../plantuml/common';
 
 export class Signature extends vscode.Disposable implements vscode.SignatureHelpProvider {
     private _disposables: vscode.Disposable[] = [];
@@ -8,7 +8,7 @@ export class Signature extends vscode.Disposable implements vscode.SignatureHelp
     constructor() {
         super(() => this.dispose());
         let sel: vscode.DocumentSelector = [
-            { scheme: '*', language: languageid },
+            { scheme: '*', language: languageId },
         ];
         this._disposables.push(
             vscode.languages.registerSignatureHelpProvider(sel, this, "(", ",")

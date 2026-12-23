@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { canRender } from '../../access';
-import { config, RenderType } from '../../config';
+import { config } from '../../config';
+import { ConfigurationError } from '../../configReader';
 import { getLanguageWords } from './generating';
 import { getPredefinedLanguageWords } from './predefined';
 
@@ -13,10 +14,17 @@ let cache: { key: string, result: Promise<LanguageCompletions> };
 
 export function languageCompletions(uri: vscode.Uri): Promise<LanguageCompletions> {
     // Use the requesting document's settings, including when switching workspace folders.
-    const native = canRender(uri) && config.render(uri) === RenderType.Native;
-    const key = native ? JSON.stringify([config.bin(uri), config.binArgs(uri)]) : 'builtin';
+    let key = 'builtin';
+    try {
+        if (canRender(uri) && config.render(uri) === 'native') {
+            key = JSON.stringify([config.native.executable(uri), config.native.args(uri)]);
+        }
+    } catch (error) {
+        // Rendering reports malformed settings. Editing must still work without launching a process.
+        if (!(error instanceof ConfigurationError)) throw error;
+    }
     if (cache?.key !== key) {
-        cache = { key, result: loadCompletions(uri, native) };
+        cache = { key, result: loadCompletions(uri, key !== 'builtin') };
     }
     return cache.result;
 }

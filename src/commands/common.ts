@@ -1,14 +1,15 @@
 import { canRender } from '../plantuml/access';
 import { commands, Disposable } from 'vscode';
 import { showMessagePanel } from '../plantuml/tools';
+import { commandIds } from '../plantuml/common';
 
 export abstract class Command extends Disposable {
 
     private _disposable: Disposable;
 
-    constructor(protected command: string) {
+    constructor(command: keyof typeof commandIds) {
         super(() => this.dispose());
-        this._disposable = commands.registerCommand(command, this.executeCatch, this);
+        this._disposable = commands.registerCommand(commandIds[command], this.executeCatch, this);
     }
 
     dispose() {

@@ -1,116 +1,83 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import { localize } from './common';
-import { ConfigReader } from './configReader';
+import { ConfigReader, ConfigurationError } from './configReader';
 
-export const RenderType = {
-    Native: 'Native',
-    PlantUMLServer: 'PlantUMLServer'
-};
+export const nativeFormats = [
+    'png', 'svg', 'eps', 'pdf', 'vdx', 'xmi', 'scxml', 'html',
+    'txt', 'utxt', 'latex', 'latex:nopreamble',
+] as const;
+export const serverFormats = ['png', 'svg', 'txt', 'pdf'] as const;
 
 class Config extends ConfigReader {
-    constructor() {
-        super('plantuml');
-    }
-
-    bin(uri: vscode.Uri): string {
-        const bin = this.read<string>('bin', uri)?.trim();
-        if (!bin) return process.platform === 'win32' ? 'plantuml.exe' : 'plantuml';
-        // Leave bare command names to PATH, resolve relative paths against this workspace.
-        const folder = uri && vscode.workspace.getWorkspaceFolder(uri);
-        return folder && !path.isAbsolute(bin) && /[\\/]/.test(bin)
-            ? path.resolve(folder.uri.fsPath, bin) : bin;
-    }
-
-    binArgs(uri: vscode.Uri): string[] {
-        return this.read<string[]>('binArgs', uri) || [];
-    }
-
-    fileExtensions(uri: vscode.Uri): string {
-        let extReaded = this.read<string>('fileExtensions', uri).replace(/\s/g, "");
-        let exts = extReaded || ".*";
-        if (exts.indexOf(",") > 0) exts = `{${exts}}`;
-        //REG: .* | .wsd | {.wsd,.java}
-        if (!exts.match(/^(.\*|\.\w+|\{\.\w+(,\.\w+)*\})$/)) {
-            throw new Error(localize(18, extReaded));
-        }
-        return exts;
-    }
-
-    diagramsRoot(uri: vscode.Uri): vscode.Uri {
-        let folder = uri ? vscode.workspace.getWorkspaceFolder(uri) : undefined;
-        if (!folder) return undefined;
-        let fsPath = path.join(
-            folder.uri.fsPath,
-            this.read<string>("diagramsRoot", uri)
-        );
-        return vscode.Uri.file(fsPath);
-    }
-
-    exportOutDir(uri: vscode.Uri): vscode.Uri {
-        let folder = uri ? vscode.workspace.getWorkspaceFolder(uri) : undefined;
-        if (!folder) return undefined;
-        let fsPath = path.join(
-            folder.uri.fsPath,
-            this.read<string>("exportOutDir", uri) || "out"
-        );
-        return vscode.Uri.file(fsPath);
-    }
-
-    exportFormat(uri: vscode.Uri): string {
-        return this.read<string>('exportFormat', uri);
-    }
-
-    exportSubFolder(uri: vscode.Uri): boolean {
-        return this.read<boolean>('exportSubFolder', uri);
-    }
-
-    exportIncludeFolderHeirarchy(uri: vscode.Uri): boolean {
-        return this.read<boolean>('exportIncludeFolderHeirarchy', uri);
-    }
-
-     exportConcurrency(uri: vscode.Uri): number {
-        return this.read<number>('exportConcurrency') || 3;
-    }
-
-    exportMapFile(uri: vscode.Uri): boolean {
-        return this.read<boolean>('exportMapFile', uri) || false;
-    }
-
-    get previewAutoUpdate(): boolean {
-        return this.read<boolean>('previewAutoUpdate');
-    }
-
-    get previewSnapIndicators(): boolean {
-        return this.read<boolean>('previewSnapIndicators');
-    }
-
-    get previewSwapMouseButtons(): boolean {
-        return this.read<boolean>('previewSwapMouseButtons');
+    render(uri: vscode.Uri) {
+        return this.choice('render', ['native', 'server'], uri);
     }
 
     server(uri: vscode.Uri): string {
-        return this.read<string>('server', uri).trim().replace(/\/+$/g, "");
+        const url = this.read<string>('server', uri);
+        return typeof url === 'string' ? url.trim().replace(/\/+$/, '') : '';
     }
 
-    get urlFormat(): string {
-        return this.read<string>('urlFormat');
+    diagramsRoot(uri: vscode.Uri): vscode.Uri {
+        const folder = uri && vscode.workspace.getWorkspaceFolder(uri);
+        if (folder) return vscode.Uri.joinPath(folder.uri, this.text('diagramsRoot', uri));
     }
 
-    get urlResult(): string {
-        return this.read<string>('urlResult') || "MarkDown";
+    includePaths(uri: vscode.Uri): string[] {
+        return this.strings('includePaths', uri);
     }
 
-    render(uri: vscode.Uri): string {
-        return this.read<string>('render', uri) || RenderType.Native;
-    }
+    readonly native = {
+        executable: (uri: vscode.Uri): string => {
+            const bin = this.text('native.executable', uri).trim();
+            if (!bin) return process.platform === 'win32' ? 'plantuml.exe' : 'plantuml';
+            // Leave bare command names on PATH. Resolve relative paths in the requesting folder.
+            const folder = uri && vscode.workspace.getWorkspaceFolder(uri);
+            return folder && !path.isAbsolute(bin) && /[\\/]/.test(bin)
+                ? path.resolve(folder.uri.fsPath, bin) : bin;
+        },
+        args: (uri: vscode.Uri) => this.strings('native.args', uri),
+    };
 
-    includepaths(uri: vscode.Uri): string[] {
-        return this.read<string[]>('includepaths', uri);
-    }
-    lintDiagramNoName(uri: vscode.Uri): boolean {
-        return this.read<boolean>('lintDiagramNoName', uri);
-    }
+    readonly export = {
+        format: (uri: vscode.Uri) => this.choice('export.format', ['', ...nativeFormats], uri),
+        outDir: (uri: vscode.Uri): vscode.Uri => {
+            const folder = uri && vscode.workspace.getWorkspaceFolder(uri);
+            if (folder) return vscode.Uri.joinPath(folder.uri, this.text('export.outDir', uri) || 'out');
+        },
+        fileExtensions: (uri: vscode.Uri): string[] => {
+            const value = this.read<unknown>('export.fileExtensions', uri);
+            if (Array.isArray(value) && (
+                (value.length === 1 && value[0] === '.*') ||
+                value.every(ext => typeof ext === 'string' && /^\.\w+$/.test(ext))
+            )) return value;
+            throw new ConfigurationError(localize(18));
+        },
+        subfolder: (uri: vscode.Uri) => this.read<boolean>('export.subfolder', uri),
+        includeFolderHierarchy: (uri: vscode.Uri) => this.read<boolean>('export.includeFolderHierarchy', uri),
+        concurrency: (uri: vscode.Uri): number => {
+            const count = this.read<number>('export.concurrency', uri);
+            if (!Number.isInteger(count) || count < 1) throw new ConfigurationError(localize(66));
+            return count;
+        },
+        mapFile: (uri: vscode.Uri) => this.read<boolean>('export.mapFile', uri),
+    };
+
+    readonly preview = {
+        autoUpdate: () => this.read<boolean>('preview.autoUpdate'),
+        snapIndicators: () => this.read<boolean>('preview.snapIndicators'),
+        swapMouseButtons: () => this.read<boolean>('preview.swapMouseButtons'),
+    };
+
+    readonly url = {
+        format: () => this.choice('url.format', ['', ...serverFormats]),
+        result: () => this.choice('url.result', ['markdown', 'plain']),
+    };
+
+    readonly diagnostics = {
+        warnOnUnnamedDiagram: (uri: vscode.Uri) => this.read<boolean>('diagnostics.warnOnUnnamedDiagram', uri),
+    };
 }
 
 export const config = new Config();
