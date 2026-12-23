@@ -6,6 +6,7 @@ test/**
 src/**
 **/*.map
 .gitignore
+.pre-commit-config.yaml
 tsconfig.json
 vsc-extension-quickstart.md
 

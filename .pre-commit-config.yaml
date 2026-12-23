@@ -1,0 +1,43 @@
+default_stages: [pre-commit]
+
+repos:
+  - repo: builtin
+    hooks:
+      - id: mixed-line-ending
+        args: [--fix=no]
+      - id: check-yaml
+      - id: check-json
+        exclude: '^\.vscode/|^tsconfig\.json$'
+      - id: check-json5
+        types: [file]
+        files: '^(\.vscode/.*\.json|tsconfig\.json)$'
+      - id: check-xml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-symlinks
+      - id: destroyed-symlinks
+      - id: check-executables-have-shebangs
+        files: '\.(js|cjs|mjs|sh)$'
+
+  - repo: local
+    hooks:
+      - id: typecheck
+        name: Check TypeScript types
+        entry: pnpm exec tsc --noEmit -p .
+        language: system
+        files: '\.ts$|^(package\.json|tsconfig\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$'
+        pass_filenames: false
+
+      - id: check-js
+        name: Check JavaScript syntax
+        entry: sh -c 'for file do node --check "$file" || exit 1; done' --
+        language: system
+        types: [javascript]
+
+      - id: buildsyntax
+        name: Build PlantUML grammar
+        entry: pnpm buildsyntax
+        language: system
+        files: '^(syntaxes/plantuml\.yaml-tmLanguage|scripts/build-syntax\.js)$'
+        pass_filenames: false
