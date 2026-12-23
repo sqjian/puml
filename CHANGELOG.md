@@ -1,5 +1,9 @@
 # puml Changelog
 
+## puml 2.18.2
+
+- Updated the extension icon to a three-color factory design.
+
 ## puml 2.18.1
 
 - **Breaking change**. Replace `Local` with `Native` in `plantuml.render`. Install a PlantUML executable on PATH or set `plantuml.bin`. Use `plantuml.binArgs` for PlantUML options. The extension no longer launches Java or loads a JAR.

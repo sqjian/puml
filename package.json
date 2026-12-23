@@ -3,7 +3,7 @@
   "displayName": "puml",
   "description": "Preview and export PlantUML diagrams with a local native executable or PlantUML Server.",
   "icon": "images/icon.png",
-  "version": "2.18.1",
+  "version": "2.18.2",
   "packageManager": "pnpm@11.9.0",
   "publisher": "sqjian",
   "engines": {
