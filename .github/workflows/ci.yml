@@ -1,0 +1,26 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm package
+      - name: Test the packaged extension
+        run: |
+          unzip -q plantuml-*.vsix -d "$RUNNER_TEMP/vsix"
+          export EXTENSION_PATH="$RUNNER_TEMP/vsix/extension"
+          test -s "$EXTENSION_PATH/syntaxes/plantuml.tmLanguage"
+          xvfb-run -a pnpm test

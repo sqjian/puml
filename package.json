@@ -4,6 +4,7 @@
   "description": "Rich PlantUML support for Visual Studio Code.",
   "icon": "images/icon.png",
   "version": "2.18.1",
+  "packageManager": "pnpm@11.9.0",
   "publisher": "jebbs",
   "engines": {
     "vscode": "^1.57.0"
@@ -385,17 +386,21 @@
     "workspace"
   ],
   "scripts": {
-    "vscode:prepublish": "npm run buildsyntax && tsc -p ./",
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./",
+    "compile": "pnpm buildsyntax && tsc -p ./",
+    "watch": "pnpm buildsyntax && tsc --watch --preserveWatchOutput -p ./",
+    "test": "pnpm compile && node scripts/test.js",
+    "package": "pnpm compile && node scripts/package.js",
     "buildsyntax": "node ./scripts/build-syntax.js"
   },
   "devDependencies": {
     "@types/mocha": "^9.1.1",
     "@types/node": "^16.0.0",
     "@types/vscode": "^1.57.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.9.2",
     "js-yaml": "^3.13.1",
     "markdown-it": "^13.0.1",
+    "mocha": "^11.8.2",
     "plist": "^3.0.2",
     "typescript": "^4.8.2"
   },

@@ -2,3 +2,6 @@ out
 node_modules
 *.jar
 *.tmLanguage
+.pnpm-store/
+.vscode-test/
+*.vsix

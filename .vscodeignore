@@ -7,3 +7,10 @@ src/**
 .gitignore
 tsconfig.json
 vsc-extension-quickstart.md
+
+.github/**
+.pnpm-store/**
+scripts/**
+pnpm-lock.yaml
+pnpm-workspace.yaml
+*.vsix

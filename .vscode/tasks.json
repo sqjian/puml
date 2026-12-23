@@ -1,34 +1,20 @@
-// See https://go.microsoft.com/fwlink/?LinkId=733558
-// for the documentation about the tasks.json format
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-			"type": "npm",
-			"script": "watch",
-			"problemMatcher":  {
-				"base": "$tsc-watch",
-				"background": {
-					"beginsPattern": {
-						"regexp": "Starting compilation in watch mode|File change detected\\.\\s*Starting incremental compilation"
-					},
-					"endsPattern": {
-						"regexp": "(?:Compilation complete\\.|Found \\d+ errors?\\.)\\s*Watching for file changes\\."
-					}
-				}
-			},
-			"isBackground": true,
-			"presentation": {},
-			"group": {
-				"kind": "build",
-				"isDefault": true
-			}
-		},
-		{
-			"type": "npm",
-			"script": "compile",
-			"group": "build",
-			"problemMatcher": []
-		}
-	]
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "pnpm: watch",
+            "type": "shell",
+            "command": "pnpm watch",
+            "problemMatcher": "$tsc-watch",
+            "isBackground": true,
+            "group": { "kind": "build", "isDefault": true }
+        },
+        {
+            "label": "pnpm: compile",
+            "type": "shell",
+            "command": "pnpm compile",
+            "group": "build",
+            "problemMatcher": "$tsc"
+        }
+    ]
 }

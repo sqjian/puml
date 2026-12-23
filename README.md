@@ -2,7 +2,7 @@
 
 Rich PlantUML support for Visual Studio Code.
 
-[![Build Status](https://travis-ci.org/qjebbs/vscode-plantuml.svg?branch=master)](https://travis-ci.org/qjebbs/vscode-plantuml)
+[![Build Status](https://github.com/sqjian/vscode-plantuml/actions/workflows/ci.yml/badge.svg)](https://github.com/sqjian/vscode-plantuml/actions/workflows/ci.yml)
 
 <!-- [Donate by Paypal](https://paypal.me/qjebbs "If you like this plugin, you can buy me a coffee. Feel free if you don't want to, since it's free!")
 |
@@ -376,3 +376,23 @@ Thanks for your encouragements!
 -----------------------------------------------------------------------------------------------------------
 
 **Enjoy!**
+
+## Development
+
+Use Node.js 24 and the pnpm version pinned in `package.json`. Run
+`pnpm install --frozen-lockfile` from the repository root.
+
+- `pnpm compile` generates the PlantUML grammar and compiles TypeScript.
+- `pnpm watch` generates the grammar and watches TypeScript files. Run
+  `pnpm buildsyntax` again after editing the grammar.
+- Press F5 with **Run Extension** or **Launch Tests** to start the watch task
+  and debug in a VS Code extension host.
+- `pnpm test` compiles and runs the formatter and macro suites. The first run
+  downloads VS Code unless `VSCODE_EXECUTABLE_PATH` points to a local VS Code
+  executable. On headless Linux, run `xvfb-run -a pnpm test`.
+- `pnpm package` builds a VSIX in the repository root. CI extracts the VSIX
+  and sets `EXTENSION_PATH` to the extracted extension directory for testing.
+
+The repository does not track `plantuml.jar`. To include it for local rendering,
+put it in the repository root before packaging. Otherwise configure
+`plantuml.jar` in VS Code or use a PlantUML server.

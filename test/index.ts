@@ -1,23 +1,19 @@
-//
-// PLEASE DO NOT MODIFY / DELETE UNLESS YOU KNOW WHAT YOU ARE DOING
-//
-// This file is providing the test runner to use when running extension tests.
-// By default the test runner in use is Mocha based.
-//
-// You can provide your own test runner if you want to override it by exporting
-// a function run(testRoot: string, clb: (error:Error) => void) that the extension
-// host can call to run the tests. The test runner is expected to use console.log
-// to report the results back to the caller. When the tests are finished, return
-// a possible error to the callback or null if none.
+import * as Mocha from 'mocha';
+import { readdirSync } from 'fs';
+import { join } from 'path';
 
-var testRunner = require('vscode/lib/testrunner');
-
-// You can directly control Mocha options by uncommenting the following lines
-// See https://github.com/mochajs/mocha/wiki/Using-mocha-programmatically#set-options for more info
-testRunner.configure({
-    ui: 'tdd', 		// the TDD UI is being used in extension.test.ts (suite, test, etc.)
-    useColors: true, // colored output from test results
-    timeout: 100000
-});
-
-module.exports = testRunner;
+export async function run(): Promise<void> {
+    const mocha = new Mocha({ ui: 'tdd', color: true, timeout: 100000 });
+    for (const file of readdirSync(__dirname).filter(name => name.endsWith('.test.js'))) {
+        mocha.addFile(join(__dirname, file));
+    }
+    await new Promise<void>((resolve, reject) => {
+        mocha.run(failures => {
+            if (failures || !mocha.suite.total()) {
+                reject(new Error(`${failures} failed out of ${mocha.suite.total()} tests`));
+            } else {
+                resolve();
+            }
+        });
+    });
+}

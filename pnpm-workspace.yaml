@@ -1,0 +1,4 @@
+# Local VSIX packaging needs neither Marketplace signing nor credential storage.
+allowBuilds:
+  '@vscode/vsce-sign': false
+  keytar: false
