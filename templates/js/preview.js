@@ -1,118 +1,56 @@
-let vscode;
-if (typeof acquireVsCodeApi !== "undefined") vscode = acquireVsCodeApi();
-
 let zoomer;
 let switcher;
-let settings;
+let previewStatus;
 
-let previewStatus = {
-    page: 1,
-    pageStatus: {}
+function saveStatus() {
+    if (!switcher.current || !zoomer.status) return;
+    const img = switcher.image;
+    const minZoom = Math.min(1, window.innerWidth / img.naturalWidth) * 100;
+    const status = zoomer.status;
+    previewStatus.page = switcher.current;
+    previewStatus.pageStatus[switcher.current] = status.zoom < minZoom + 0.1 && !status.x && !status.y
+        ? undefined : { ...status };
+    persist(previewStatus);
 }
 
-function throttle(fn, delay, atleast) {
-    var timeout = null,
-        startTime = new Date();
-    return function (...args) {
-        var curTime = new Date();
-        clearTimeout(timeout);
-        if (curTime - startTime >= atleast) {
-            fn(...args);
-            startTime = curTime;
-        } else {
-            timeout = setTimeout(fn, delay, ...args);
-        }
-    }
-}
-
-
-var saveStatus = throttle(() => {
-    if (vscode && switcher.current) {
-        previewStatus.page = switcher.current;
-
-        let img = document.getElementById("image");
-        let winWidth = window.innerWidth;
-        let minWidth = winWidth < img.naturalWidth ? winWidth : img.naturalWidth;
-        let minZoom = minWidth / img.naturalWidth * 100;
-        if (zoomer.status.zoom < minZoom + 0.1 && !zoomer.status.x && !zoomer.status.y)
-            previewStatus.pageStatus[switcher.current] = undefined;
-        else
-            previewStatus.pageStatus[switcher.current] = zoomer.status;
-        // console.log("save status: ", previewStatus);
-        vscode.postMessage(previewStatus);
-    }
-}, 500, 1000);
-
-window.addEventListener("load", () => {
+let persist;
+window.addEventListener('load', () => {
+    const api = acquireVsCodeApi();
+    persist = state => api.setState(state);
+    previewStatus = api.getState();
+    const settings = {};
     switcher = new Switcher();
-    let status = undefined;
-    try {
-        status = JSON.parse(document.getElementById("status").innerHTML);
-    } catch (error) {
-        // console.log("parse preview status error:", error.message);
-        status = undefined;
-    }
-    settings = JSON.parse(document.getElementById("settings").innerHTML);
-
-    let hasError = !!document.getElementById("errtxt").innerText.trim();
-    if (!hasError)
-        document.getElementById("error-warning").style.display = "none";
-    if (!settings.showSpinner)
-        document.getElementById("spinner-container").remove();
-    else {
-        if (switcher.images.length) document.getElementById("spinner-container").classList.add("small");
-    }
-
-    let imgErr = document.getElementById("image-error");
-    if (!switcher.images.length && hasError) {
-        switcher.images = [imgErr.currentSrc];
-        // reset status if error image
-        status = undefined;
-    }
-    if (switcher.images.length) {
-        if (status) previewStatus = status;
-        document.getElementById("image-container").style.margin = "0";
-        zoomer = new Zoom(settings);
-        switcher.moveTo(previewStatus.page);
-        addCursorManager(settings);
-        addHyperlinkManager(vscode);
-        addSelectionBox(settings);
-        addDrageScroll(settings);
-        initializeHelpModal();
-    } else {
-        document.getElementById("ctrl-container").remove();
-        document.getElementById("image-container").remove();
-    }
-
-    // see imageMapResizer.js
-    imageMapResize('#image-map');
-    let image = document.getElementById('image')
-    if (image) {
-        new MutationObserver(() => {
-                imageMapResize('#image-map');
-        })
-        .observe(
-            image,
-            {'attributes': true}
-        );
-    }
-});
-window.addEventListener(
-    "resize",
-    (function () {
-        let onResizeAvailable = false;
-        setTimeout(() => {
-            onResizeAvailable = true;
-        }, 300);
-        return function (e) {
-            if (!onResizeAvailable) {
-                // block unwanted resize event triggered when page initializes.
-                // console.log("rejected resize event.");
-                return;
-            }
+    addHyperlinkManager(api);
+    zoomer = new Zoom(settings);
+    addCursorManager(settings);
+    addSelectionBox(settings);
+    addDrageScroll(settings);
+    initializeHelpModal();
+    window.addEventListener('resize', () => {
+        if (switcher.current && switcher.image.naturalWidth) {
             zoomer.reset();
-            previewStatus.pageStatus = {};
             saveStatus();
         }
-    })()
-);
+    });
+    window.addEventListener('message', ({ data }) => {
+        if (!data || !Array.isArray(data.pages)) return;
+        if (data.id !== previewStatus?.id) {
+            previewStatus = { id: data.id, page: 1, pageStatus: {} };
+        } else {
+            saveStatus();
+        }
+        Object.assign(settings, data.settings);
+        zoomer.mouseZoomButton = settings.swapMouseButtons ? 2 : 0;
+        document.getElementById('errtxt').textContent = data.error || '';
+        document.getElementById('error-warning').hidden = !data.error;
+        const spinner = document.getElementById('spinner-container');
+        spinner.hidden = !data.processing;
+        spinner.classList.toggle('small', data.pages.length > 0);
+        document.getElementById('ctrl-container').hidden = !data.pages.length;
+        document.getElementById('image-container').hidden = !data.pages.length;
+        switcher.current = 0;
+        switcher.pages = data.pages;
+        if (data.pages.length) switcher.moveTo(data.processing ? 1 : previewStatus.page);
+    });
+    api.postMessage({ action: 'ready' });
+});

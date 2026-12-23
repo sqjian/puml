@@ -1,27 +1,42 @@
-function addHyperlinkManager(vscode) {
-    let imgContainer= document.getElementById('image-container');
-    imgContainer.addEventListener('click', e => {
-        if (e.button == 0 && e.target.target == "_blank") {
-            vscode.postMessage({
-                "action": "openExternalLink",
-                "href": e.target.href
-            });
-
-            e.stopImmediatePropagation();
-        }
+function addHyperlinkManager(api) {
+    const map = document.getElementById('image-map');
+    map.addEventListener('click', event => {
+        event.preventDefault();
+        const href = event.target.dataset.href;
+        if (href) api.postMessage({ action: 'openExternalLink', href });
     });
+    for (const type of ['mousedown', 'mouseup']) {
+        map.addEventListener(type, event => event.stopPropagation());
+    }
+}
 
-    imgContainer.addEventListener('mousedown', e => {
-        if (e.button == 0 && e.target.target == "_blank") {
-            // prevent zoom selection when clicking on links
-            e.stopImmediatePropagation();
-        }
-    });
+// Parse as inert XML. Only retain geometry, text and absolute web links.
+function setImageMap(map, text) {
+    map.replaceChildren();
+    if (!text) return;
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.documentElement.localName !== 'map') return;
+    for (const node of doc.querySelectorAll('map > area')) {
+        const href = node.getAttribute('href');
+        const coords = node.getAttribute('coords');
+        const shape = node.getAttribute('shape');
+        if (!/^https?:\/\//i.test(href) || !/^(rect|circle|poly)$/.test(shape) ||
+            !/^\d+(?:,\s*\d+)+$/.test(coords)) continue;
+        const area = document.createElement('area');
+        area.href = '#';
+        area.dataset.href = href;
+        area.shape = shape;
+        area.dataset.coords = coords;
+        area.title = node.getAttribute('title') || href;
+        area.alt = node.getAttribute('alt') || area.title;
+        map.appendChild(area);
+    }
+}
 
-    imgContainer.addEventListener('mouseup', e => {
-        if (e.button == 0 && e.target.target == "_blank") {
-            // prevent zoom action when clicking on links
-            e.stopImmediatePropagation();
-        }
-    });
+function resizeImageMap(image, map) {
+    if (!image.naturalWidth) return;
+    const scale = image.width / image.naturalWidth;
+    for (const area of map.areas) {
+        area.coords = area.dataset.coords.split(',').map(n => Math.round(Number(n) * scale)).join(',');
+    }
 }

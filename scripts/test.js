@@ -20,6 +20,10 @@ async function main() {
             'workbench.startupEditor': 'none',
             'chat.disableAIFeatures': true,
             'security.workspace.trust.startupPrompt': 'never',
+            ...(scenario === 'suite' && {
+                'plantuml.bin': process.execPath,
+                'plantuml.binArgs': [path.resolve(__dirname, '../test/testFixture/plantuml.js'), '--preview'],
+            }),
             ...(scenario === 'restricted' && {
                 'plantuml.bin': process.execPath,
                 'plantuml.binArgs': [path.resolve(__dirname, '../test/testFixture/plantuml.js')],

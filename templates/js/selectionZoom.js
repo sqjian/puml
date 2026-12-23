@@ -1,5 +1,4 @@
   function addSelectionBox(settings) {
-      let mouseZoomButton = settings.swapMouseButtons ? 2 : 0;
 
       let imgContainer = document.getElementById("image-container");
       if (!imgContainer) {
@@ -24,7 +23,7 @@
       };
       let flag = false;
       imgContainer.addEventListener("mousedown", e => {
-          if (e.button == mouseZoomButton) {
+          if (e.button === (settings.swapMouseButtons ? 2 : 0)) {
               flag = true;
               start.x = e.clientX;
               start.y = e.clientY;

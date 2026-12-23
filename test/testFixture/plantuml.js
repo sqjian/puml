@@ -6,6 +6,9 @@ const args = process.argv.slice(2);
 const input = require('fs').readFileSync(0, 'utf8');
 if (args.includes('-language')) {
     process.stdout.write(';keyword\n;1\nnative_test_keyword\n;EOF\n');
+} else if (args.includes('--preview')) {
+    process.stdout.write(args.includes('-pipemap') ? '<map/>' :
+        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="50"><text y="20">PlantUML</text></svg>');
 } else if (args.includes('--fail')) {
     process.stdout.write('<svg>error diagram</svg>');
     process.exitCode = 42;

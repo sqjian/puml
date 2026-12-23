@@ -354,3 +354,8 @@ img[src=""] {
     text-decoration: none;
     cursor: pointer;
 }
+[hidden] { display: none !important; }
+.snap-indicator-top { transform: rotate(180deg); }
+.snap-indicator-left { transform: rotate(90deg); }
+.snap-indicator-right { transform: rotate(-90deg); }
+#errtxt { white-space: pre-wrap; }
