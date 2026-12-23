@@ -56,5 +56,12 @@
   "PlantUML no generó ninguna salida en formato {0}.",
 	"Proceso de copiar...",
 	"Copiado al portapapeles",
-	"Copiar falló"
+	"Copiar falló",
+	"Alejar",
+	"Ajustar a la ventana o mostrar el tamaño real",
+	"Acercar",
+	"Copiar imagen",
+	"Página anterior",
+	"Página siguiente",
+	"Cerrar"
 ]

@@ -25,13 +25,13 @@ export async function exportWorkSpace(target?: vscode.Uri, selection?: vscode.Ur
     }
     const files: FileAndFormat[] = [...unique.values()].map(uri => ({ uri, format: config.exportFormat(uri) }));
     if (!files.length) {
-        void vscode.window.showInformationMessage(localize(8, null));
+        void vscode.window.showInformationMessage(localize(8));
         return;
     }
     const missing = files.find(file => !file.format);
     if (missing) {
         const format = await vscode.window.showQuickPick(appliedRender(missing.uri).formats(), {
-            placeHolder: localize(34, null),
+            placeHolder: localize(34),
         });
         if (!format) return;
         for (const file of files) file.format ||= format;
@@ -42,8 +42,8 @@ export async function exportWorkSpace(target?: vscode.Uri, selection?: vscode.Ur
     try {
         const { results, errors } = await exportFiles(files, bar);
         stopWatch.stop();
-        const viewReport = localize(26, null);
-        const message = results.length ? localize(errors.length ? 12 : 13, null, results.length) : localize(29, null);
+        const viewReport = localize(26);
+        const message = results.length ? localize(errors.length ? 12 : 13, results.length) : localize(29);
         if (!results.length && !errors.length) {
             void vscode.window.showInformationMessage(message);
             return;
@@ -52,7 +52,7 @@ export async function exportWorkSpace(target?: vscode.Uri, selection?: vscode.Ur
             if (btn !== viewReport) return;
             const diagrams = results.flat();
             const paths = diagrams.flat().filter(file => file.length);
-            const report = localize(28, null, results.length, diagrams.length, paths.length, stopWatch.runTime() / 1000);
+            const report = localize(28, results.length, diagrams.length, paths.length, stopWatch.runTime() / 1000);
             showMessagePanel([report, ...paths, ...errors.map(e => e.error)].join('\n'));
         });
     } finally {

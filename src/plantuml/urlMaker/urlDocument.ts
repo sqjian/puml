@@ -11,13 +11,13 @@ import { MakeDiagramsURL } from './urlMaker';
 export async function makeDocumentURL(all: boolean) {
     const editor = vscode.window.activeTextEditor;
     if (!editor) {
-        vscode.window.showWarningMessage(localize(14, null));
+        vscode.window.showWarningMessage(localize(14));
         return;
     }
 
     if (!canRender(editor.document.uri)) return;
     if (!webLink(config.server(editor.document.uri))) {
-        void vscode.window.showWarningMessage(localize(53, null));
+        void vscode.window.showWarningMessage(localize(53));
         return;
     }
     let format = config.urlFormat;
@@ -29,13 +29,13 @@ export async function makeDocumentURL(all: boolean) {
     if (all) {
         diagrams = diagramsOf(editor.document);
         if (!diagrams.length) {
-            vscode.window.showWarningMessage(localize(15, null));
+            vscode.window.showWarningMessage(localize(15));
             return;
         }
     } else {
         let dg = currentDiagram();
         if (!dg) {
-            vscode.window.showWarningMessage(localize(3, null));
+            vscode.window.showWarningMessage(localize(3));
             return;
         }
         diagrams.push(dg);

@@ -18,10 +18,10 @@ export function runPlantUML(uri: Uri, args: string[], input = '', processes?: Ch
         try {
             child = spawn(bin, [...config.binArgs(uri), ...args]);
         } catch (err) {
-            fail(localize(5, null, bin, err.message));
+            fail(localize(5, bin, err.message));
             return;
         }
-        child.once('error', err => fail(localize(5, null, bin, err.message)));
+        child.once('error', err => fail(localize(5, bin, err.message)));
         // A failed spawn reports its error asynchronously. Its stdin has no reader.
         if (!child.pid) return;
         processes?.push(child);
@@ -33,7 +33,7 @@ export function runPlantUML(uri: Uri, args: string[], input = '', processes?: Ch
         child.once('close', (code, signal) => {
             if (processes) processes.splice(processes.indexOf(child), 1);
             if (code !== 0 || writeError) {
-                fail(Buffer.concat(stderr).toString().trim() || writeError?.message || localize(6, null, signal || code));
+                fail(Buffer.concat(stderr).toString().trim() || writeError?.message || localize(6, signal || code));
                 return;
             }
             resolve(Buffer.concat(stdout));

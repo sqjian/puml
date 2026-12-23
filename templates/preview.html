@@ -20,17 +20,17 @@
 <body>
     <div id="snap-indicator-container">
         <p>
-            <i class="material-icons snap-indicator snap-indicator-top" title="${localize(37, null)}">vertical_align_bottom</i>
-            <i class="material-icons snap-indicator snap-indicator-left" title="${localize(38, null)}">vertical_align_bottom</i>
+            <i class="material-icons snap-indicator snap-indicator-top" title="${localize(37)}">vertical_align_bottom</i>
+            <i class="material-icons snap-indicator snap-indicator-left" title="${localize(38)}">vertical_align_bottom</i>
             <i class="material-icons snap-indicator snap-indicator-bottom"
-                title="${localize(35, null)}">vertical_align_bottom</i>
-            <i class="material-icons snap-indicator snap-indicator-right" title="${localize(36, null)}">vertical_align_bottom</i>
+                title="${localize(35)}">vertical_align_bottom</i>
+            <i class="material-icons snap-indicator snap-indicator-right" title="${localize(36)}">vertical_align_bottom</i>
         </p>
     </div>
     <div id="tip-container" class="fixed-center">
-        <p id="tip"></p>
+        <p id="tip" role="status"></p>
     </div>
-    <div id="spinner-container" hidden>
+    <div id="spinner-container" role="status" hidden>
         <div class="spinner">
             <div class="rect1"></div>
             <div class="rect2"></div>
@@ -39,7 +39,7 @@
             <div class="rect5"></div>
         </div>
         <div>
-            <span>${localize(9, null)}</span>
+            <span>${localize(9)}</span>
         </div>
     </div>
     <div id="image-container" hidden>
@@ -48,70 +48,66 @@
     </div>
     <div id="ctrl-container" hidden>
         <div id="controls">
-            <button class="btn" id="btnZoomOut">
+            <button class="btn" id="btnZoomOut" aria-label="${localize(58)}">
                 <i class="material-icons">zoom_out</i>
             </button>
-            <button class="btn" id="btnZoomToggle">
+            <button class="btn" id="btnZoomToggle" aria-label="${localize(59)}">
                 <i id="icon-toggle" class="material-icons">fullscreen</i>
-                <!-- <i class="material-icons">fullscreen_exit</i> -->
             </button>
-            <button class="btn" id="btnZoomIn">
+            <button class="btn" id="btnZoomIn" aria-label="${localize(60)}">
                 <i class="material-icons">zoom_in</i>
             </button>
-            <button class="btn" id="btnCopy"
-                data-label-copying="${localize(55, null)}"
-                data-label-ok="${localize(56, null)}"
-                data-label-fail="${localize(57, null)}">
+            <button class="btn" id="btnCopy" aria-label="${localize(61)}"
+                data-label-copying="${localize(55)}"
+                data-label-ok="${localize(56)}"
+                data-label-fail="${localize(57)}">
                 <i class="material-icons">content_copy</i>
             </button>
-            <button class="btn" id="btnHelp">
+            <button class="btn" id="btnHelp" aria-label="${localize(39)}">
                 <i class="material-icons">help</i>
             </button>
             <div id="page-ctrls">
-                <button class="btn" id="btnPrev">
+                <button class="btn" id="btnPrev" aria-label="${localize(62)}">
                     <i class="material-icons">skip_previous</i>
                 </button>
-                <button class="btn" id="btnNext">
+                <button class="btn" id="btnNext" aria-label="${localize(63)}">
                     <i class="material-icons">skip_next</i>
                 </button>
-                <span id="pageInfo">${localize(20, null)}</span>
+                <span id="pageInfo" aria-live="polite">${localize(20)}</span>
             </div>
         </div>
     </div>
-    <div id="error-warning" hidden>
+    <div id="error-warning" role="alert" hidden>
         <i class="material-icons">error</i>
         <div id="errmsg">
             <p id="errtxt"></p>
         </div>
     </div>
-    <div id="modal-help" class="modal">
+    <dialog id="modal-help" aria-labelledby="help-title">
         <div class="modal-content">
-            <span class="close material-icons">close</span>
-            <h2>${localize(39, null)}</h2>
-            <p>${localize(40, null)}:
+            <button class="close btn material-icons" aria-label="${localize(64)}">close</button>
+            <h2 id="help-title">${localize(39)}</h2>
+            <p>${localize(40)}</p>
                 <ul>
-                    <li>${localize(41, null)}</li>
-                    <li>${localize(42, null)}</li>
-                    <li>${localize(43, null)}</li>
-                    <li>${localize(44, null)}</li>
-                    <li>${localize(45, null)}</li>
-                    <li>${localize(46, null)}</li>
+                    <li>${localize(41)}</li>
+                    <li>${localize(42)}</li>
+                    <li>${localize(43)}</li>
+                    <li>${localize(44)}</li>
+                    <li>${localize(45)}</li>
+                    <li>${localize(46)}</li>
                 </ul>
-            </p>
-            <p>${localize(47, null)}:
+            <p>${localize(47)}</p>
                 <ul>
-                    <li>${localize(48, null)}</li>
-                    <li>${localize(49, null)}</li>
-                    <li>${localize(50, null)}</li>
+                    <li>${localize(48)}</li>
+                    <li>${localize(49)}</li>
+                    <li>${localize(50)}</li>
                 </ul>
-            </p>
-            <p>${localize(51, null)}:
+            <p>${localize(51)}</p>
                 <ul>
-                    <li>${localize(52, null)}</li>
+                    <li>${localize(52)}</li>
                 </ul>
-            </p>
         </div>
-    </div>
+    </dialog>
 </body>
 
 </html>

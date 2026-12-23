@@ -81,11 +81,11 @@ class NativeRender implements IRender {
                 output = await runPlantUML(diagram.parentUri, params, diagram.content, processes);
                 if (signal.aborted) throw new Error('Cancelled');
                 if (format && !output.length) {
-                    throw <RenderError>{ error: localize(54, null, format), out: output };
+                    throw <RenderError>{ error: localize(54, format), out: output };
                 }
             } catch (err) {
                 if (err instanceof Error) throw err;
-                throw <RenderError>{ error: localize(10, null, diagram.name, err.error), out: err.out };
+                throw <RenderError>{ error: localize(10, diagram.name, err.error), out: err.out };
             }
             if (format === 'html') {
                 output = Buffer.from(`<!doctype html><meta charset="utf-8"><title>PlantUML</title>\n` +

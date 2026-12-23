@@ -18,7 +18,7 @@ import { config } from '../config';
 export function exportDiagram(diagram: Diagram, format: string, savePath: string, bar: vscode.StatusBarItem): RenderTask {
     if (bar) {
         bar.show();
-        bar.text = localize(7, null, diagram.name + "." + format.split(":")[0]);
+        bar.text = localize(7, diagram.name + "." + format.split(":")[0]);
     }
     const renderer = appliedRender(diagram.parentUri);
     const renderTask = renderer.render(diagram, format, savePath);

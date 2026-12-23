@@ -24,7 +24,7 @@ export async function exportDiagrams(diagrams: Diagram[], format: string, bar: v
             const index = next++;
             const diagram = diagrams[index];
             try {
-                if (!path.isAbsolute(diagram.dir)) throw new Error(localize(1, null));
+                if (!path.isAbsolute(diagram.dir)) throw new Error(localize(1));
                 const file = calculateExportPath(diagram, format.split(':')[0]);
                 await fs.mkdir(path.dirname(file), { recursive: true });
                 results[index] = await exportDiagram(diagram, format, file, bar).promise;

@@ -22,7 +22,7 @@ class PlantumlServer implements IRender {
         const controller = new AbortController();
         const cancel = () => controller.abort();
         const pages = Array.from({ length: diagram.pageCount }, async (_, index) => {
-            if (!server) throw new Error(localize(53, null));
+            if (!server) throw new Error(localize(53));
             const file = savePath ? addFileIndex(savePath, index, diagram.pageCount) : '';
             const request = (method: 'GET' | 'POST') =>
                 httpWrapper(method, server, diagram, format, index, file, controller.signal);

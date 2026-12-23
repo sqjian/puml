@@ -20,7 +20,7 @@ export function MakeDiagramsURL(diagrams: Diagram[], format: string, bar: vscode
 export function MakeDiagramURL(diagram: Diagram, format: string, bar: vscode.StatusBarItem): DiagramURL {
     if (bar) {
         bar.show();
-        bar.text = localize(16, null, diagram.name);
+        bar.text = localize(16, diagram.name);
     }
     requireRenderAccess(diagram.parentUri);
     let server = config.server(diagram.parentUri);

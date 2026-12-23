@@ -56,5 +56,12 @@
 	"PlantUML n’a produit aucune sortie au format {0}.",
 	"Copier...",
 	"Copié dans le presse-papier",
-	"Échec de la copie"
+	"Échec de la copie",
+	"Zoom arrière",
+	"Ajuster à la fenêtre ou afficher la taille réelle",
+	"Zoom avant",
+	"Copier l’image",
+	"Page précédente",
+	"Page suivante",
+	"Fermer"
 ]

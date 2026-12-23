@@ -9,7 +9,7 @@ export function renderHtml(content: string, escape: (text: string) => string) {
     const source = (text: string) => '\n<pre><code>' + escape(text) + '</code></pre>';
     if (!canRender()) return source(content);
     // Building a URL expands local includes. Do this only for a usable server.
-    if (!webLink(config.server(null))) return source('⚠️ ' + localize(53, null) + '\n\n' + content);
+    if (!webLink(config.server(null))) return source('⚠️ ' + localize(53) + '\n\n' + content);
 
     const diagram = new Diagram(content);
     const format = diagram.type === DiagramType.Ditaa ? 'png' : 'svg';

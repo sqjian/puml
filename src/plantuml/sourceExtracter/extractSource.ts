@@ -11,7 +11,7 @@ export async function extractImageSource(image: vscode.Uri): Promise<string> {
 
 export async function extractSource() {
     const images = await vscode.window.showOpenDialog({
-        openLabel: localize(32, null),
+        openLabel: localize(32),
         canSelectMany: true,
         filters: { 'Images': ['png'] },
     });
@@ -22,7 +22,7 @@ export async function extractSource() {
     bar.show();
     try {
         for (const [index, image] of images.entries()) {
-            bar.text = localize(33, null, index + 1, images.length, path.basename(image.fsPath));
+            bar.text = localize(33, index + 1, images.length, path.basename(image.fsPath));
             try {
                 sources.push(await extractImageSource(image));
             } catch (err) {

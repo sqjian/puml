@@ -32,7 +32,7 @@ export class UI implements vscode.Disposable {
             return;
         }
         const panel = this.panel = vscode.window.createWebviewPanel(
-            'plantuml.preview', localize(17, null),
+            'plantuml.preview', localize(17),
             { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
             { enableScripts: true, enableCommandUris: false, localResourceRoots: [this.root] }
         );
@@ -62,7 +62,7 @@ export class UI implements vscode.Disposable {
         return this.template.replaceAll('${cspSource}', webview.cspSource)
             .replaceAll('${nonce}', nonce)
             .replaceAll('${root}', escapeHtml(root))
-            .replace(/\$\{localize\((\d+), null\)\}/g, (_, index) => escapeHtml(localize(Number(index), null)));
+            .replace(/\$\{localize\((\d+)\)\}/g, (_, index) => escapeHtml(localize(Number(index))));
     }
 
     dispose() {

@@ -14,7 +14,7 @@ export async function httpWrapper(method: 'POST' | 'GET', server: string, diagra
     // om80 avoids the pagination bug in PlantUML Server POST requests.
     const url = new URL(method === 'GET' ? makePlantumlURL(server, diagram, format, index)
         : [server, format, index, 'om80'].join('/'));
-    if (!['http:', 'https:'].includes(url.protocol)) throw new Error(localize(53, null));
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error(localize(53));
     const transport = url.protocol === 'http:' ? http : https;
     const input = method === 'POST' ? diagram.contentWithInclude : undefined;
     const body = await new Promise<Buffer>((resolve, reject) => {

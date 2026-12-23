@@ -24,6 +24,7 @@
     "Snippets",
     "Other"
   ],
+  "l10n": "./out/l10n",
   "main": "./out/src/extension",
   "contributes": {
     "languages": [
@@ -408,8 +409,8 @@
     "workspace"
   ],
   "scripts": {
-    "compile": "pnpm buildsyntax && tsc -p ./",
-    "watch": "pnpm buildsyntax && tsc --watch --preserveWatchOutput -p ./",
+    "compile": "pnpm buildsyntax && node scripts/build-l10n.js && tsc -p ./",
+    "watch": "pnpm buildsyntax && node scripts/build-l10n.js && tsc --watch --preserveWatchOutput -p ./",
     "test": "pnpm compile && node scripts/test.js",
     "package": "pnpm compile && node scripts/package.js",
     "buildsyntax": "node ./scripts/build-syntax.js"
@@ -427,7 +428,6 @@
     "typescript": "^4.8.2"
   },
   "dependencies": {
-    "linq-collections": "*",
-    "vscode-nls": "^2.0.2"
+    "linq-collections": "*"
   }
 }

@@ -16,6 +16,6 @@ export function appliedRender(uri: vscode.Uri): IRender {
         case RenderType.PlantUMLServer:
             return plantumlServer;
         default:
-            throw new Error(localize(19, null));
+            throw new Error(localize(19));
     }
 }

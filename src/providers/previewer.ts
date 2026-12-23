@@ -61,7 +61,7 @@ export class Previewer implements vscode.Disposable {
                 // The renderer returns all image pages followed by their optional maps.
                 view.pages = result.slice(0, diagram.pageCount).map((image, i) => {
                     const src = previewImage(image);
-                    if (!src) throw new Error(localize(54, null, 'svg'));
+                    if (!src) throw new Error(localize(54, 'svg'));
                     return { src, map: result[diagram.pageCount + i]?.toString() };
                 });
             } catch (error) {

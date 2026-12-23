@@ -56,5 +56,12 @@
 	"PlantUML returned no output for format {0}.",
 	"Copying...",
 	"Copied to clipboard",
-	"Copy failed"
+	"Copy failed",
+	"Zoom out",
+	"Fit to window or show actual size",
+	"Zoom in",
+	"Copy image",
+	"Previous page",
+	"Next page",
+	"Close"
 ]

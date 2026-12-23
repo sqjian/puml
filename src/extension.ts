@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 
-
 import { Previewer } from './providers/previewer';
 import { Symbol } from "./providers/symboler";
 import { Completion } from "./providers/completion";
@@ -28,7 +27,7 @@ export function activate(context: vscode.ExtensionContext) {
     ]) subscriptions.push(new Provider());
     subscriptions.push(new Diagnoser(extension));
     subscriptions.push(new Previewer(context.extensionUri));
-    void notifyOnNewVersion(context, extension.packageJSON.version).catch(error => outputPanel.appendLine(String(error)));
+    void notifyOnNewVersion(context.globalState, extension.packageJSON.version).catch(error => outputPanel.appendLine(String(error)));
     return {
         extendMarkdownIt(md: any) {
             return md.use(plantumlPlugin);

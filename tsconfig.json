@@ -1,6 +1,7 @@
 {
     "compilerOptions": {
         "module": "commonjs",
+        "resolveJsonModule": true,
         "lib": ["es2021"],
         "target": "es6",
         "outDir": "out",

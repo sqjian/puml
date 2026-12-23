@@ -15,28 +15,25 @@ class Zoom {
             this.reset();
         }
         let onclick = e => {
+            if (!this.status) return;
             if (e.button == this.mouseZoomButton) {
                 let scale = 1 + (e.altKey ? -0.2 : 0.2);
-                this.smoothZomm(this.status.zoom * scale, this.getMousePointer(e.clientX, e.clientY));
+                this.smoothZoom(this.status.zoom * scale, this.getMousePointer(e.clientX, e.clientY));
             } else if (e.button == this.mouseResetZoomButton) {
                 if (this.isImageExpanded())
                     resetZoom();
                 else
-                    this.smoothZomm(100, this.getMousePointer(e.clientX, e.clientY));
+                    this.smoothZoom(100, this.getMousePointer(e.clientX, e.clientY));
             }
-        }
-        let ondblclick = e => {
-            if (this.isImageExpanded())
-                resetZoom();
-            else
-                this.smoothZomm(100, this.getMousePointer(e.clientX, e.clientY));
         }
         addClickEvent(this.imgContainer, onclick);
         document.getElementById("btnZoomIn").addEventListener("click", () => {
-            this.smoothZomm(this.status.zoom * 1.2, this.getWindowCenterMousePointer());
+            if (!this.status) return;
+            this.smoothZoom(this.status.zoom * 1.2, this.getWindowCenterMousePointer());
         });
         document.getElementById("btnZoomOut").addEventListener("click", () => {
-            this.smoothZomm(this.status.zoom / 1.2, this.getWindowCenterMousePointer());
+            if (!this.status) return;
+            this.smoothZoom(this.status.zoom / 1.2, this.getWindowCenterMousePointer());
         });
         let btnCopy = document.getElementById("btnCopy");
         btnCopy.addEventListener("click", () => {
@@ -50,26 +47,16 @@ class Zoom {
             if (this.isImageExpanded()) {
                 resetZoom();
             } else
-                this.smoothZomm(100, this.getWindowCenterMousePointer());
+                this.smoothZoom(100, this.getWindowCenterMousePointer());
         });
-        document.body.addEventListener("mousewheel", e => {
-            // console.log(event.ctrlKey, event.wheelDeltaX, event.wheelDeltaY);
-            // scroll to zoom, or ctrl key pressed scroll
-            if (event.ctrlKey) {
-                // ctrlKey == true: pinch
-                let delta = event.ctrlKey ? event.wheelDelta / 60 : event.wheelDelta / 12;
-                let mouseAt = this.getMousePointer(e.clientX, e.clientY);
-                if (this.settings.zoomUpperLimit) {
-                    this.pointZoom(this.status.zoom + delta, mouseAt);
-                } else {
-                    // zoom level increase / decrease by 30% for each wheel scroll
-                    this.pointZoom(this.status.zoom * (delta / 50 + 1), mouseAt);
-                }
-                if (event.preventDefault) event.preventDefault();
-                return false;
-            }
-        });
-        window.addEventListener("scroll", () => {
+        document.body.addEventListener('wheel', e => {
+            if (!e.ctrlKey || !this.status || !this.img.naturalWidth) return;
+            e.preventDefault();
+            const factor = Math.exp(-Math.max(-300, Math.min(300, e.deltaY)) / 250);
+            this.pointZoom(this.status.zoom * factor, this.getMousePointer(e.clientX, e.clientY));
+        }, { passive: false });
+        window.addEventListener('scroll', () => {
+            if (!this.status) return;
             this.status.x = window.scrollX;
             this.status.y = window.scrollY;
             this.calcSnap();
@@ -117,19 +104,20 @@ class Zoom {
             this.snapIndicator.classList.remove('snap-right');
         }
     }
-    smoothZomm(to, mouseAt, callback, ...args) {
+    smoothZoom(to, mouseAt, callback, ...args) {
         let winWidth = window.innerWidth;
         let minWidth = winWidth < this.img.naturalWidth ? winWidth : this.img.naturalWidth;
         let minZoom = minWidth / this.img.naturalWidth * 100;
         if (to < minZoom) to = minZoom;
         let from = this.status.zoom;
         if (from == to) return;
+        const animation = this.animation = {};
         const interval = 10;
-        const level = 10;
+        const level = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 10;
         const delta = (to - from) / level;
         for (let i = 1; i <= level; i++) {
             setTimeout(() => {
-                // console.log("before zoom:", this.img.x, this.img.y, window.scrollX, window.scrollY);
+                if (this.animation !== animation) return;
                 if (this.pointZoom(from + delta * i, mouseAt) && callback) callback(...args);
             }, interval * i);
         }
@@ -290,7 +278,7 @@ class Zoom {
         canvas.width = width;
         canvas.height = height;
         var ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, image.naturalWidth, image.naturalHeight, 0, 0, width, height);
+        ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, 0, 0, width, height);
         canvas.toBlob(function (blob) {
             if (!blob) {
                 showTip(labels.fail, 2000);

@@ -1,13 +1,11 @@
 import * as vscode from 'vscode';
-import * as nls from "vscode-nls";
-import { join } from "path";
+import labels = require('../../langs/lang.nls.json');
 
-export const languageid = "plantuml";
-export const extensionId = "sqjian.puml";
+export const languageid = 'plantuml';
+export const extensionId = 'sqjian.puml';
+export const outputPanel = vscode.window.createOutputChannel('puml');
+export const bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
 
-export var outputPanel = vscode.window.createOutputChannel("puml");
-export var bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
-export const extensionPath = vscode.extensions.getExtension(extensionId).extensionPath;
-
-nls.config(<nls.Options>{ locale: vscode.env.language });
-export var localize: any = nls.loadMessageBundle(join(extensionPath, "langs", "lang.json"));
+export function localize(index: number, ...args: (string | number)[]): string {
+    return vscode.l10n.t(labels[index], ...args);
+}

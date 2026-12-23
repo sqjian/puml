@@ -32,7 +32,7 @@ class Config extends ConfigReader {
         if (exts.indexOf(",") > 0) exts = `{${exts}}`;
         //REG: .* | .wsd | {.wsd,.java}
         if (!exts.match(/^(.\*|\.\w+|\{\.\w+(,\.\w+)*\})$/)) {
-            throw new Error(localize(18, null, extReaded));
+            throw new Error(localize(18, extReaded));
         }
         return exts;
     }

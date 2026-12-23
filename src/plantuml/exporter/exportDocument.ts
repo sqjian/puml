@@ -15,11 +15,11 @@ export async function exportDocument(all: boolean) {
     stopWatch.start();
     let editor = vscode.window.activeTextEditor;
     if (!editor) {
-        vscode.window.showInformationMessage(localize(0, null));
+        vscode.window.showInformationMessage(localize(0));
         return;
     }
     if (!canRender(editor.document.uri) || editor.document.uri.scheme !== 'file' || !path.isAbsolute(editor.document.fileName)) {
-        vscode.window.showInformationMessage(localize(1, null));
+        vscode.window.showInformationMessage(localize(1));
         return;
     };
     let format = config.exportFormat(editor.document.uri);
@@ -31,13 +31,13 @@ export async function exportDocument(all: boolean) {
     if (all) {
         diagrams = diagramsOf(editor.document);
         if (!diagrams.length) {
-            vscode.window.showInformationMessage(localize(2, null));
+            vscode.window.showInformationMessage(localize(2));
             return;
         }
     } else {
         let dg = currentDiagram();
         if (!dg) {
-            vscode.window.showInformationMessage(localize(3, null));
+            vscode.window.showInformationMessage(localize(3));
             return;
         }
         diagrams.push(dg);
@@ -47,11 +47,11 @@ export async function exportDocument(all: boolean) {
         const results = await exportDiagrams(diagrams, format, bar);
         stopWatch.stop();
         if (!results.length) return;
-        const viewReport = localize(26, null);
-        void vscode.window.showInformationMessage(localize(4, null), viewReport).then(btn => {
+        const viewReport = localize(26);
+        void vscode.window.showInformationMessage(localize(4), viewReport).then(btn => {
             if (btn !== viewReport) return;
             const files = results.flat().filter(file => file.length);
-            showMessagePanel([localize(27, null, diagrams.length, files.length, stopWatch.runTime() / 1000),
+            showMessagePanel([localize(27, diagrams.length, files.length, stopWatch.runTime() / 1000),
                 ...files].join('\n'));
         });
     } finally {
