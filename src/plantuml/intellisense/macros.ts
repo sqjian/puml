@@ -1,36 +1,28 @@
 import * as vscode from 'vscode';
-import * as linq from 'linq-collections'
 import { diagramAt } from '../diagram/tools';
 import { Diagram } from '../diagram/diagram';
 
 const macroDefRegex = /!(?:define|definelong) (\w+)(?:\(((?:,? *(?:\w)+ *(?:= *".+")?)+)\))?/i;
 const macroCallRegex = /(!(?:define|definelong) )?(\w+)\(([\w, "]*)\)?/gi
 
-export function macrosOf(target: vscode.TextDocument | Diagram, position: vscode.Position): linq.List<MacroDefinition> {
-    let rawDefinitions = new linq.List<MacroDefinition>();
-    
-    if (!target) return rawDefinitions;
-    let diagram = target instanceof Diagram ? target : diagramAt(target, position);
+export function macrosOf(target: vscode.TextDocument | Diagram, position: vscode.Position): MacroDefinition[] {
+    if (!target) return [];
+    const diagram = target instanceof Diagram ? target : diagramAt(target, position);
+    if (!diagram) return [];
 
-    for (let line of diagram.lines) {
+    const definitions = new Map<string, MacroDefinition>();
+    for (const line of diagram.lines) {
         const match = macroDefRegex.exec(line);
-        if (!match) {
-            continue;
-        }
-
+        if (!match) continue;
         const name = match[1];
-        const params = splitParams(match[2]);
-
-        var existingDef = rawDefinitions.singleOrDefault(d => d.name == name);
-        if (!existingDef) {
-            existingDef = new MacroDefinition(name);
-            rawDefinitions.push(existingDef);
+        let definition = definitions.get(name);
+        if (!definition) {
+            definition = new MacroDefinition(name);
+            definitions.set(name, definition);
         }
-
-        existingDef.addSignature(params);
+        definition.addSignature(splitParams(match[2]));
     }
-
-    return rawDefinitions;
+    return [...definitions.values()];
 }
 
 function splitParams(paramsString: string): string[] {
@@ -77,33 +69,29 @@ export class MacroCallInfo {
 }
 
 export class MacroDefinition {
-    name: string;
-    private signatures: linq.IList<string[]>;
+    private readonly signatures: string[][] = [];
 
-    constructor(name: string) {
-        this.name = name;
-        this.signatures = new linq.List<string[]>();
-    }
+    constructor(readonly name: string) { }
 
     public addSignature(params: string[]) {
         this.signatures.push(params);
-        this.signatures = this.signatures.orderBy(s => s.length).toList();
+        this.signatures.sort((left, right) => left.length - right.length);
     }
 
-    public getSignatures(): linq.IReadOnlyList<string[]> {
-        return this.signatures.asReadOnly();
+    public getSignatures(): readonly string[][] {
+        return this.signatures;
     }
 
     public getDetailLabel(): string {
-        const firstSignature = this.signatures.first();
+        const firstSignature = this.signatures[0];
 
         const signatureLabel = this.getSignatureLabel(firstSignature);
 
         let overloadLabel = "";
-        if (this.signatures.count() == 2) {
+        if (this.signatures.length == 2) {
             overloadLabel = " (+1 overload)";
-        } else if (this.signatures.count() > 2) {
-            overloadLabel = ` (+${this.signatures.count() - 1} overloads)`;
+        } else if (this.signatures.length > 2) {
+            overloadLabel = ` (+${this.signatures.length - 1} overloads)`;
         }
 
         return signatureLabel + overloadLabel;

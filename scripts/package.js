@@ -1,29 +1,15 @@
-const { cpSync, mkdirSync, rmSync } = require('node:fs');
+const fs = require('node:fs');
 const { join } = require('node:path');
 const { createVSIX } = require('@vscode/vsce');
-const { dependencies } = require('../package.json');
 
-async function main() {
-    // vsce cannot collect pnpm's symlink tree. Stage the two standalone
-    // runtime packages beside out/src, where Node will resolve them.
-    const modules = join('out', 'node_modules');
-    mkdirSync(modules);
-    try {
-        for (const name of Object.keys(dependencies)) {
-            const source = join('node_modules', name);
-            const manifest = require(join(process.cwd(), source, 'package.json'));
-            if (Object.keys(manifest.dependencies || {}).length) {
-                throw new Error(`Update VSIX packaging to include transitive dependencies of ${name}`);
-            }
-            cpSync(source, join(modules, name), { recursive: true, dereference: true });
-        }
-        await createVSIX({ dependencies: false });
-    } finally {
-        rmSync(modules, { recursive: true });
-    }
-}
+// Watch builds can leave obsolete JS in out/src after a rename. Include only current sources.
+const outputs = fs.readdirSync('src', { recursive: true })
+    .filter(file => file.endsWith('.ts') && !file.endsWith('.d.ts'))
+    .map(file => '!out/src/' + file.replaceAll('\\', '/').replace(/\.ts$/, '.js'));
+const ignoreFile = join('out', '.vsixignore');
+fs.writeFileSync(ignoreFile, [fs.readFileSync('.vscodeignore', 'utf8'), 'out/src/**', 'out/.vsixignore', ...outputs].join('\n'));
 
-main().catch(error => {
+createVSIX({ dependencies: false, githubBranch: 'main', ignoreFile }).catch(error => {
     console.error(error);
     process.exitCode = 1;
 });

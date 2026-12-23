@@ -1,6 +1,7 @@
+import { compile } from '../src/plantuml/formatter/ruleCompiler';
 import * as assert from 'assert';
-import { MatchPositions, UnmatchedText } from '../src/plantuml/formatter/matchPositions';
-import { MultiRegExp2Match, MultiRegExp2 } from '../src/plantuml/formatter/multiRegExp2'
+import { MatchPositions } from '../src/plantuml/formatter/matchPositions';
+import { MultiRegExp2 } from '../src/plantuml/formatter/multiRegExp2'
 
 suite("Formatter Tests", () => {
     test("MatchPositions", () => {
@@ -23,21 +24,16 @@ suite("Formatter Tests", () => {
         }
         assert.equal(ts, "1 13  45789=");
     });
-    test("MultiRegExp2", () => {
-        let str: string;
-        let mreg: MultiRegExp2;
-        let matches: MultiRegExp2Match[];
+    test("tracks offsets for captured groups", () => {
+        const matches = new MultiRegExp2(/(ab)(cd)/).exec('  abcd');
+        assert.deepStrictEqual(matches.map(m => [m.capture, m.start, m.end]),
+            [['abcd', 2, 5], ['ab', 2, 3], ['cd', 4, 5]]);
+    });
 
-        // str = "a(a(a(a(a(a(a(a(a(a(";
-        // mreg = new MultiRegExp2(/((?:a\(){2})(?:a[(])(\1)/ig);
-        // while (matches = mreg.execForAllGroups(str, false)) {
-        //     for (let m of matches) {
-        //         console.log(m.match, m.start, m.end);
-        //     }
-        // }
-        
-        //TODO fix this parsing
-        mreg = new MultiRegExp2(/(?:(b)a)?(b)/);
-        console.log(mreg.regExp.source);
+    test("expands only named formatter variables while preserving escapes", () => {
+        const { rules } = compile({ rules: [{ match: /{{leading}}NOTE\s+(left|right){{end}}/i }] },
+            { leading: /^\s*/.source, end: /\s*$/.source });
+        assert.ok(rules[0].match.exec('  note left   '));
+        assert.throws(() => compile({ rules: [{ match: /{{missing}}/ }] }, {}), /missing/);
     });
 });

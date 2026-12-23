@@ -3,7 +3,10 @@
         "module": "commonjs",
         "resolveJsonModule": true,
         "lib": ["es2021"],
-        "target": "es6",
+        "target": "es2021",
+        "noEmitOnError": true,
+        "forceConsistentCasingInFileNames": true,
+        "noFallthroughCasesInSwitch": true,
         "outDir": "out",
         "sourceMap": true,
         "rootDir": "."

@@ -1,7 +1,12 @@
 .vscode/**
 .vscode-test/**
 out/test/**
-out/src/plantuml/renders/local.js
+out/node_modules/**
+AGENTS.md
+images/**
+!images/icon.png
+langs/**
+syntaxes/*.yaml-tmLanguage
 test/**
 src/**
 **/*.map

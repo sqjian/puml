@@ -30,7 +30,7 @@ export interface RulesWriting {
     rules?: RuleWriting[],
 }
 
-export function compile(rules: RulesWriting, regVars: any): Rules {
+export function compile(rules: RulesWriting, regVars: Record<string, string>): Rules {
     let compiled = new Rules([], [], []);
     compiled.includes = rules.includes;
     if (rules.rules) compiled.rules = compileBlockRules(rules.rules);
@@ -72,14 +72,11 @@ export function compile(rules: RulesWriting, regVars: any): Rules {
         return compiled;
     }
     function compileRegExp(reg: RegExp): MultiRegExp2 {
-        let str = reg.source.replace(/\{\{(\w+)\}\}/g, "${regVars.$1}");
-        str = str.replace(/\\/g, "\\\\");
-        str = eval("`" + str + "`");
-        let flags = "";
-        flags += reg.ignoreCase ? "i" : "";
-        flags += "g";
-        let r = new MultiRegExp2(new RegExp(str, flags));
-        return r;
+        const source = reg.source.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+            if (typeof regVars[key] !== 'string') throw new Error('Unknown formatter variable ' + key);
+            return regVars[key];
+        });
+        return new MultiRegExp2(new RegExp(source, reg.ignoreCase ? 'ig' : 'g'));
     }
     function compileCaptures(captures: any): Capture[] {
         let compiled: Capture[] = [];

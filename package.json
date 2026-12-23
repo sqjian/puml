@@ -416,18 +416,15 @@
     "buildsyntax": "node ./scripts/build-syntax.js"
   },
   "devDependencies": {
-    "@types/mocha": "^9.1.1",
-    "@types/node": "^16.0.0",
-    "@types/vscode": "^1.74.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^16.18.126",
+    "@types/vscode": "1.74.0",
     "@vscode/test-electron": "^4.0.0",
-    "@vscode/vsce": "^3.9.2",
-    "js-yaml": "^3.13.1",
-    "markdown-it": "^13.0.1",
+    "@vscode/vsce": "^4.1.1",
+    "js-yaml": "^4.3.3",
+    "markdown-it": "^14.3.4",
     "mocha": "^11.8.2",
-    "plist": "^3.0.2",
-    "typescript": "^4.8.2"
-  },
-  "dependencies": {
-    "linq-collections": "*"
+    "plist": "^3.0.6",
+    "typescript": "^5.9.3"
   }
 }

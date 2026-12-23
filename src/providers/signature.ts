@@ -29,7 +29,7 @@ export class Signature extends vscode.Disposable implements vscode.SignatureHelp
         }
 
         const macros = macrosOf(document, position);
-        var macro = macros.firstOrDefault(m => m.name == macroCallInfo.macroName);
+        const macro = macros.find(m => m.name === macroCallInfo.macroName);
         if (!macro) {
             return null;
         }

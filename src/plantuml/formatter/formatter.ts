@@ -52,7 +52,6 @@ export class Formatter {
                             break;
                         case BlockElementType.blockAgain:
                             delta = -1;
-                        default:
                             break;
                     }
                 }
@@ -96,7 +95,6 @@ export class Formatter {
                                 break;
                             case BlockElementType.blockAgain:
                                 delta = -1;
-                            default:
                                 break;
                         }
                     }
