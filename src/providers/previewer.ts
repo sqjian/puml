@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { canRender } from '../plantuml/access';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as child_process from 'child_process';
@@ -157,6 +158,7 @@ class Previewer extends vscode.Disposable {
             this.updateWebView();
             return;
         }
+        if (!canRender(diagram.parentUri)) return;
         let task: RenderTask = exportToBuffer(diagram, "svg");
         this.task = task;
 
@@ -218,7 +220,7 @@ class Previewer extends vscode.Disposable {
         disposable = vscode.commands.registerCommand('plantuml.preview', async () => {
             try {
                 var editor = vscode.window.activeTextEditor;
-                if (!editor) return;
+                if (!editor || !canRender(editor.document.uri)) return;
                 let diagrams = diagramsOf(editor.document);
                 if (!diagrams.length) return;
 

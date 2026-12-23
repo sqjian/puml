@@ -1,3 +1,4 @@
+import { requireRenderAccess } from '../access';
 import { ChildProcess, spawn } from 'child_process';
 import { Uri } from 'vscode';
 import { localize } from '../common';
@@ -6,6 +7,7 @@ import { RenderError } from './interfaces';
 
 /** Run the configured executable directly. Only rendering tasks need to track cancellation. */
 export function runPlantUML(uri: Uri, args: string[], input = '', processes?: ChildProcess[]): Promise<Buffer> {
+    requireRenderAccess(uri);
     const bin = config.bin(uri);
     return new Promise((resolve, reject) => {
         const stdout: Buffer[] = [];

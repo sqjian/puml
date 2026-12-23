@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 
+import { requireRenderAccess } from '../access';
 import { Diagram } from '../diagram/diagram';
 import { localize } from '../common';
 import { plantumlServer } from '../renders/plantumlServer';
@@ -21,6 +22,7 @@ export function MakeDiagramURL(diagram: Diagram, format: string, bar: vscode.Sta
         bar.show();
         bar.text = localize(16, null, diagram.name);
     }
+    requireRenderAccess(diagram.parentUri);
     let server = config.server(diagram.parentUri);
     return <DiagramURL>{
         name: diagram.name,

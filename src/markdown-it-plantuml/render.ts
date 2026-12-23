@@ -1,26 +1,19 @@
-import * as markdowIt from 'markdown-it';
 import { Diagram } from '../plantuml/diagram/diagram';
 import { DiagramType } from '../plantuml/diagram/type';
 import { MakeDiagramURL } from '../plantuml/urlMaker/urlMaker';
 import { config } from '../plantuml/config';
 import { localize } from '../plantuml/common';
+import { canRender, webLink } from '../plantuml/access';
 
-export function renderHtml(tokens: markdowIt.Token[], idx: number) {
-    // console.log("request html for:", idx, tokens[idx].content);
-    let token = tokens[idx];
-    if (token.type !== "plantuml") return tokens[idx].content;
-    let diagram = new Diagram(token.content);
-    // Ditaa only supports png
-    let format = diagram.type == DiagramType.Ditaa ? "png" : "svg";
-    let mimeType = diagram.type == DiagramType.Ditaa ? "image/png" : "image/svg+xml";
-    let result = MakeDiagramURL(diagram, format, null);
-    let renderAsObject = token.tag == "object" && format == "svg";
-    return config.server(null) ?
-        result.urls.reduce((p, url) => {
-            p += renderAsObject ?
-                `\n<object type="${mimeType}" data="${url}"></object>` : // work with markdown extended export, solve #253
-                `\n<img style="background-color:#FFF;" src="${url}">`;  // work with preview, solve #258
-            return p;
-        }, "") :
-        `\n<pre><code><code>⚠️${localize(53, null)}\n\n${diagram.content}</code></code></pre>`;
+export function renderHtml(content: string, escape: (text: string) => string) {
+    const source = (text: string) => '\n<pre><code>' + escape(text) + '</code></pre>';
+    if (!canRender()) return source(content);
+    // Building a URL expands local includes. Do this only for a usable server.
+    if (!webLink(config.server(null))) return source('⚠️ ' + localize(53, null) + '\n\n' + content);
+
+    const diagram = new Diagram(content);
+    const format = diagram.type === DiagramType.Ditaa ? 'png' : 'svg';
+    return MakeDiagramURL(diagram, format, null).urls
+        .map(url => '\n<img alt="PlantUML" style="background-color:#FFF;" src="' + escape(url) + '">')
+        .join('');
 }

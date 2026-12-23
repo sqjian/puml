@@ -25,5 +25,5 @@
 	"plantuml.configuration.exportMapFile": "決定是否在匯出圖表的同時會出圖像地圖 (.cmapx)。",
 	"plantuml.configuration.includepaths": "Specifies the include paths besides source folder and the 'diagramsRoot'.",
 	"plantuml.configuration.lintDiagramNoName": "lint when diagram is unamed.",
-	"plantuml.untrusted.description": "Required for loading vulnerable workspace settings"
+	"plantuml.untrusted.description": "受限模式僅支援編輯。信任工作區後才能繪製圖表、讀取引用檔案、匯出、產生連結及擷取圖片原始碼。"
 }

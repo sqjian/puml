@@ -25,5 +25,5 @@
 	"plantuml.configuration.exportMapFile": "Bestemmer eksportering af billede-map (.cmapx) fil.",
 	"plantuml.configuration.includepaths": "Specifies the include paths besides source folder and the 'diagramsRoot'.",
 	"plantuml.configuration.lintDiagramNoName": "lint when diagram is unamed.",
-	"plantuml.untrusted.description": "Required for loading vulnerable workspace settings"
+	"plantuml.untrusted.description": "Kun redigering er mulig, indtil du har tillid til arbejdsområdet. Gengivelse, filinkludering, eksport, URL’er og udtrækning af kildekode er deaktiveret."
 }

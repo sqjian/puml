@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { requireRenderAccess } from '../access';
 import * as path from 'path';
 import * as fs from 'fs';
 import { Diagram } from "./diagram";
@@ -24,6 +25,7 @@ let _included: DictIncluded = {};
 let _route: string[] = []
 
 export function getContentWithInclude(diagram: Diagram): string {
+    requireRenderAccess(diagram.parentUri);
     _included = {};
     if (diagram.parentUri) {
         _route = [diagram.parentUri.fsPath];
@@ -61,7 +63,7 @@ function getSearchPaths(uri: vscode.Uri): string[] {
     if (uri) {
         searchPaths.push(path.dirname(uri.fsPath));
     }
-    searchPaths.push(...config.includepaths(uri));
+    searchPaths.push(...config.includepaths(uri ?? null));
     let diagramsRoot = config.diagramsRoot(uri);
     if (diagramsRoot)
         searchPaths.push(diagramsRoot.fsPath);

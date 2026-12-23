@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { requireRenderAccess } from '../access';
 import * as path from 'path';
 import * as fs from 'fs';
 
@@ -57,6 +58,7 @@ async function getFileList(para?): Promise<FileAndFormat[]> {
             _files.push(...await getFileList(u));
         }
     } else if (para instanceof vscode.Uri) {
+        requireRenderAccess(para);
         if (fs.statSync(para.fsPath).isDirectory()) {
             let exts = config.fileExtensions(para);
             let folder = vscode.workspace.getWorkspaceFolder(para);

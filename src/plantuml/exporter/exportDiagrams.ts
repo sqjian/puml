@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { requireRenderAccess } from '../access';
 import * as path from 'path';
 
 import { RenderError, IRender } from '../renders/interfaces';
@@ -20,6 +21,7 @@ export function exportDiagrams(diagrams: Diagram[], format: string, bar: vscode.
     if (!diagrams || !diagrams.length) {
         return Promise.resolve([]);
     }
+    for (const diagram of diagrams) requireRenderAccess(diagram.parentUri);
     if (appliedRender(diagrams[0].parentUri).limitConcurrency()) {
         let concurrency = config.exportConcurrency(diagrams[0].parentUri);
         return doExportsLimited(diagrams, format, concurrency, bar);

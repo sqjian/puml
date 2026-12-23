@@ -75,6 +75,14 @@ The extension runs the selected command directly. It does not download PlantUML 
 
 [Configure a PlantUML server](#use-plantuml-server-as-render) to preview and export without a local installation. The **Extract PlantUML Diagram Source from Image** command uses the local executable in either mode to read PNG metadata.
 
+## Workspace Trust
+
+In Restricted Mode, syntax highlighting, snippets, built-in completions, macro help,
+formatting, diagnostics and symbols remain available. Markdown shows escaped source.
+Preview, export, URL generation, image source extraction, local includes and external
+processes are disabled. After granting trust, retry the command or refresh the Markdown
+preview. The extension does not replay blocked actions.
+
 ## Typical Files Organization
 
 - Default extension settings works for independent Plantuml projects.

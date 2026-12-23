@@ -7,7 +7,7 @@ async function main() {
     const version = process.env.VSCODE_VERSION || 'stable';
     const vscodeExecutablePath = process.env.VSCODE_EXECUTABLE_PATH || await downloadAndUnzipVSCode({ version });
     const extensionDevelopmentPath = path.resolve(process.env.EXTENSION_PATH || path.join(__dirname, '..'));
-    const cases = process.argv.includes('--smoke') ? ['language', 'command', 'markdown'] : ['suite'];
+    const cases = process.argv.includes('--smoke') ? ['language', 'command', 'markdown', 'restricted'] : ['suite'];
     for (const scenario of cases) {
         // An empty profile and workspace make activation independent of earlier tests.
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'puml-vscode-'));
@@ -20,12 +20,19 @@ async function main() {
             'workbench.startupEditor': 'none',
             'chat.disableAIFeatures': true,
             'security.workspace.trust.startupPrompt': 'never',
+            ...(scenario === 'restricted' && {
+                'plantuml.bin': process.execPath,
+                'plantuml.binArgs': [path.resolve(__dirname, '../test/testFixture/plantuml.js')],
+                'plantuml.server': 'http://127.0.0.1:1',
+                'plantuml.exportFormat': 'svg',
+                'plantuml.urlFormat': 'svg',
+            }),
         }));
         try {
             await runTests({
                 vscodeExecutablePath, extensionDevelopmentPath,
                 extensionTestsPath: path.resolve(__dirname, '../out/test', scenario === 'suite' ? 'index' : 'smoke'),
-                extensionTestsEnv: { PUML_SCENARIO: scenario, EXTENSION_PATH: extensionDevelopmentPath },
+                extensionTestsEnv: { PUML_SCENARIO: scenario, PUML_TEST_MARKER: path.join(dir, 'invoked'), EXTENSION_PATH: extensionDevelopmentPath },
                 enableWorkspaceTrust: scenario === 'restricted',
                 launchArgs: ['--disable-extensions', '--user-data-dir=' + profile, workspace],
             });

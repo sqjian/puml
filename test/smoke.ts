@@ -42,6 +42,20 @@ export async function run() {
         const items = await vscode.commands.executeCommand<vscode.CompletionList>(
             'vscode.executeCompletionItemProvider', uri, new vscode.Position(11, 1));
         assert.ok(items.items.some(i => i.label === 'simple_macro'));
+        if (scenario === 'restricted') {
+            assert.strictEqual(vscode.workspace.isTrusted, false);
+            assert.ok(items.items.some(i => i.label === 'actor'));
+            assert.ok(!items.items.some(i => i.label === 'native_test_keyword'));
+            const md = ext.exports.extendMarkdownIt(require('markdown-it')());
+            const html = md.render('~~~plantuml\n@startuml\nA -> B: List<Item> & Map\n@enduml\n~~~');
+            assert.ok(html.includes('List&lt;Item&gt; &amp; Map'), html);
+            assert.ok(!html.includes('<img'));
+            for (const { command } of ext.packageJSON.contributes.commands) {
+                await vscode.commands.executeCommand(command);
+            }
+            assert.ok(!fs.existsSync(process.env.PUML_TEST_MARKER));
+            assert.ok(!fs.existsSync(path.join(path.dirname(uri.fsPath), 'out')));
+        }
     }
     await waitFor(() => ext.isActive, 'extension did not activate for ' + scenario);
     console.log('[test] cold scenario completed in', Date.now() - start, 'ms');

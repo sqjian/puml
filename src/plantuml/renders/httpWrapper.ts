@@ -1,3 +1,4 @@
+import { requireRenderAccess } from '../access';
 import * as http from 'http';
 import * as https from 'https';
 import * as url from 'url';
@@ -8,6 +9,7 @@ import { RenderError } from './interfaces';
 import { HTTPErrorType, HTTPError } from './httpErrors';
 
 export function httpWrapper(method: string, server: string, diagram: Diagram, format: string, index: number, savePath?: string): Promise<Buffer> {
+    requireRenderAccess(diagram.parentUri);
     let requestPath: string, requestUrl: string;
     requestPath = [server, format, index, "..."].join("/");
     switch (method) {

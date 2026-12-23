@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { canRender } from '../../access';
 import { config, RenderType } from '../../config';
 import { getLanguageWords } from './generating';
 import { getPredefinedLanguageWords } from './predefined';
@@ -12,7 +13,7 @@ let cache: { key: string, result: Promise<LanguageCompletions> };
 
 export function languageCompletions(uri: vscode.Uri): Promise<LanguageCompletions> {
     // Use the requesting document's settings, including when switching workspace folders.
-    const native = config.render(uri) === RenderType.Native;
+    const native = canRender(uri) && config.render(uri) === RenderType.Native;
     const key = native ? JSON.stringify([config.bin(uri), config.binArgs(uri)]) : 'builtin';
     if (cache?.key !== key) {
         cache = { key, result: loadCompletions(uri, native) };

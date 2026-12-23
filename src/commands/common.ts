@@ -1,3 +1,4 @@
+import { canRender } from '../plantuml/access';
 import { commands, Disposable } from 'vscode';
 import { showMessagePanel } from '../plantuml/tools';
 
@@ -16,6 +17,7 @@ export abstract class Command extends Disposable {
 
     executeCatch(...args: any[]): any {
         try {
+            if (!canRender()) return;
             let pm = this.execute(...args);
             if (pm instanceof Promise) {
                 pm.catch(error => showMessagePanel(error))
