@@ -1,5 +1,15 @@
 # puml Changelog
 
+## Unreleased
+
+- Raised the minimum VS Code version to 1.74. Existing command IDs, settings and PlantUML file extensions are unchanged.
+- Kept Alt+D available across text editor languages in trusted workspaces and grouped PlantUML actions in the editor menu.
+- Preserved editing in Restricted Mode and virtual workspaces. Rendering, includes, exports, URL generation and image extraction require trust and a file-based environment.
+- Isolated diagram content from preview scripts, restricted external links to HTTP and HTTPS, and escaped Markdown source when rendering is unavailable.
+- Reused the preview webview across updates, preserved page and zoom state, and cancelled superseded renders. Server requests time out after 30 seconds.
+- Fixed command handling without an active editor, cleanup on close and incomplete export reports. Updated preview accessibility, localization and notification preferences.
+- Removed runtime npm dependencies and added packaged extension tests for VS Code 1.74.0 and stable.
+
 ## puml 2.18.2
 
 - Updated the extension icon to a three-color factory design.

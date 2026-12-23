@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { randomBytes } from 'crypto';
-import { readFileSync } from 'fs';
+import { showMessagePanel } from '../plantuml/tools';
 import { canRender, webLink } from '../plantuml/access';
 import { localize } from '../plantuml/common';
 
@@ -20,7 +20,7 @@ function escapeHtml(text: string): string {
 export class UI implements vscode.Disposable {
     private panel?: vscode.WebviewPanel;
     private latest?: Preview;
-    private template?: string;
+    private template?: Thenable<string>;
 
     constructor(private readonly root: vscode.Uri, private readonly onClose: () => void) { }
 
@@ -51,15 +51,23 @@ export class UI implements vscode.Disposable {
                 if (href) void vscode.env.openExternal(vscode.Uri.parse(href, true));
             }
         });
-        panel.webview.html = this.html(panel.webview);
+        this.template ??= vscode.workspace.fs.readFile(vscode.Uri.joinPath(this.root, 'preview.html'))
+            .then(bytes => Buffer.from(bytes).toString('utf8'));
+        this.template.then(template => {
+            if (panel === this.panel) panel.webview.html = this.html(panel.webview, template);
+        }, error => {
+            this.template = undefined;
+            if (panel !== this.panel) return;
+            panel.dispose();
+            showMessagePanel(error);
+        });
     }
 
-    private html(webview: vscode.Webview): string {
+    private html(webview: vscode.Webview, template: string): string {
         // Substitute only extension assets and localized labels. Diagram data never enters HTML.
-        this.template ??= readFileSync(vscode.Uri.joinPath(this.root, 'preview.html').fsPath, 'utf8');
         const nonce = randomBytes(18).toString('base64');
         const root = webview.asWebviewUri(this.root).toString();
-        return this.template.replaceAll('${cspSource}', webview.cspSource)
+        return template.replaceAll('${cspSource}', webview.cspSource)
             .replaceAll('${nonce}', nonce)
             .replaceAll('${root}', escapeHtml(root))
             .replace(/\$\{localize\((\d+)\)\}/g, (_, index) => escapeHtml(localize(Number(index))));

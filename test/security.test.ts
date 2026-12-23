@@ -1,5 +1,6 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
+import { getDiagramURIComponent } from '../src/plantuml/plantumlURL';
 import { webLink } from '../src/plantuml/access';
 
 suite('Preview content', () => {
@@ -27,6 +28,38 @@ suite('Preview content', () => {
             assert.ok(await groups.close(tab, true));
         });
     }
+
+    test('does not open a preview for a text file without a diagram', async () => {
+        const doc = await vscode.workspace.openTextDocument({ language: 'plaintext', content: 'Hello' });
+        await vscode.window.showTextDocument(doc);
+        await vscode.commands.executeCommand('plantuml.preview');
+        assert.ok(!vscode.window.tabGroups.all.some(group => group.tabs.some(tab =>
+            tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes('plantuml.preview'))));
+    });
+
+    test('keeps built-in completion and skips rendering on virtual documents', async () => {
+        const provider = vscode.workspace.registerTextDocumentContentProvider('puml-test', {
+            provideTextDocumentContent: () => '@startuml\nA -> B\n@enduml',
+        });
+        try {
+            const uri = vscode.Uri.parse('puml-test:/sample.puml');
+            const doc = await vscode.workspace.openTextDocument(uri);
+            await vscode.window.showTextDocument(doc);
+            const items = await vscode.commands.executeCommand<vscode.CompletionList>(
+                'vscode.executeCompletionItemProvider', uri, new vscode.Position(1, 0));
+            assert.ok(items.items.some(item => item.label === 'actor'));
+            assert.ok(!items.items.some(item => item.label === 'native_test_keyword'));
+            await vscode.commands.executeCommand('plantuml.preview');
+            assert.ok(!vscode.window.tabGroups.all.some(group => group.tabs.some(tab =>
+                tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes('plantuml.preview'))));
+        } finally {
+            provider.dispose();
+        }
+    });
+
+    test('keeps the previous PlantUML URL encoding', () => {
+        assert.strictEqual(getDiagramURIComponent('@startuml\nA -> B\n@enduml'), 'SoWkIImgAStDuN9KqBLJSE9oICrBAStD0G00');
+    });
 
     test('shows Markdown source literally without a server', async () => {
         const api = await vscode.extensions.getExtension('sqjian.puml').activate();

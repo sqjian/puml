@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import * as fs from 'fs';
 import * as path from 'path';
 
 import { RenderError } from './renders/interfaces';
@@ -102,21 +101,4 @@ export function addFileIndex(fileName: string, index: number, count: number): st
         path.dirname(fileName),
         bsName.substr(0, bsName.length - ext.length) + "-page" + (index + 1) + ext,
     );
-}
-
-export function fileToBase64(file: string): string {
-    let mimeType = "";
-    switch (path.extname(file)) {
-        case '.svg':
-            mimeType = 'image/svg+xml';
-            break;
-        case '.png':
-            mimeType = 'image/png';
-            break;
-        default:
-            break;
-    }
-    if (!mimeType) throw new Error("fileToBase64: Unsupported file type.");
-    let b64 = fs.readFileSync(file).toString('base64');
-    return `data:${mimeType};base64,${b64}`
 }

@@ -1,12 +1,11 @@
 import * as vscode from 'vscode';
-import * as fs from 'fs';
 import { RenderTask } from '../plantuml/renders/interfaces';
 import { Diagram } from '../plantuml/diagram/diagram';
 import { currentDiagram } from '../plantuml/diagram/tools';
 import { canRender } from '../plantuml/access';
 import { config } from '../plantuml/config';
 import { localize } from '../plantuml/common';
-import { parseError, calculateExportPath, addFileIndex, showMessagePanel, fileToBase64 } from '../plantuml/tools';
+import { parseError, calculateExportPath, addFileIndex, showMessagePanel } from '../plantuml/tools';
 import { exportToBuffer } from '../plantuml/exporter/exportToBuffer';
 import { Preview, UI } from '../ui/ui';
 
@@ -44,17 +43,9 @@ export class Previewer implements vscode.Disposable {
             }
         };
         try {
-            if (changed || reveal) {
-                for (const format of ['svg', 'png']) {
-                    const file = addFileIndex(calculateExportPath(diagram, format), 0, diagram.pageCount);
-                    if (file && fs.existsSync(file)) {
-                        view.pages.push({ src: fileToBase64(file) });
-                        break;
-                    }
-                }
-                this.ui.show({ ...view, processing: true }, reveal);
-            }
+            if (changed || reveal) this.ui.show({ ...view, processing: true }, reveal);
             const task = this.task = exportToBuffer(diagram, 'svg');
+            if (changed && diagram.parentUri.scheme === 'file') void this.showCached(diagram, view, task);
             try {
                 const result = await task.promise;
                 if (this.task !== task) return;
@@ -79,6 +70,26 @@ export class Previewer implements vscode.Disposable {
         }
     }
 
+    // Loading a previous export is optional and must never delay or replace the live result.
+    private async showCached(diagram: Diagram, view: Preview, task: RenderTask) {
+        for (const format of ['svg', 'png']) {
+            if (this.task !== task || !canRender(diagram.parentUri)) return;
+            try {
+                const base = calculateExportPath(diagram, format);
+                if (!base) return;
+                const file = addFileIndex(base, 0, diagram.pageCount);
+                const bytes = await vscode.workspace.fs.readFile(vscode.Uri.file(file));
+                if (this.task !== task) return;
+                const src = previewImage(Buffer.from(bytes));
+                if (!src) continue;
+                this.ui.show({ ...view, pages: [{ src }], processing: true });
+                return;
+            } catch {
+                // Missing or unreadable cache entries are normal on the first preview.
+            }
+        }
+    }
+
     private cancel() {
         clearTimeout(this.timer);
         this.task?.cancel();
@@ -95,7 +106,7 @@ export class Previewer implements vscode.Disposable {
         };
         this.watchers.push(
             vscode.workspace.onDidChangeTextDocument(e => {
-                if (config.previewAutoUpdate && e.document === vscode.window.activeTextEditor?.document) schedule();
+                if (e.contentChanges.length && config.previewAutoUpdate && e.document === vscode.window.activeTextEditor?.document) schedule();
             }),
             vscode.window.onDidChangeTextEditorSelection(e => {
                 if (!config.previewAutoUpdate || e.textEditor !== vscode.window.activeTextEditor) return;

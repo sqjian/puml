@@ -12,6 +12,14 @@ async function waitFor(check: () => boolean, description: string) {
     assert.fail(description);
 }
 
+async function showMarkdownPreview() {
+    const uri = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, 'sample.md');
+    fs.writeFileSync(uri.fsPath, '~~~plantuml\n@startuml\nA -> B\n@enduml\n~~~');
+    const document = await vscode.workspace.openTextDocument(uri);
+    await vscode.window.showTextDocument(document);
+    await vscode.commands.executeCommand('markdown.showPreview', uri);
+}
+
 export async function run() {
     const scenario = process.env.PUML_SCENARIO;
     console.log('[test]', scenario, vscode.version, process.versions.node);
@@ -35,11 +43,7 @@ export async function run() {
         await vscode.commands.executeCommand('plantuml.URLCurrent');
         await vscode.commands.executeCommand('plantuml.URLDocument');
     } else if (scenario === 'markdown') {
-        const doc = await vscode.workspace.openTextDocument({
-            language: 'markdown', content: '~~~plantuml\n@startuml\nA -> B\n@enduml\n~~~'
-        });
-        await vscode.window.showTextDocument(doc);
-        await vscode.commands.executeCommand('markdown.showPreview', doc.uri);
+        await showMarkdownPreview();
     } else {
         const source = path.resolve(__dirname, '../../test/testFixture/macros.puml');
         const uri = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, 'macros.puml');
@@ -55,6 +59,20 @@ export async function run() {
             assert.strictEqual(vscode.workspace.isTrusted, false);
             assert.ok(items.items.some(i => i.label === 'actor'));
             assert.ok(!items.items.some(i => i.label === 'native_test_keyword'));
+            const signatures = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+                'vscode.executeSignatureHelpProvider', uri, new vscode.Position(12, 23));
+            assert.strictEqual(signatures.signatures.length, 2);
+            const symbols = await vscode.commands.executeCommand<vscode.DocumentSymbol[]>(
+                'vscode.executeDocumentSymbolProvider', uri);
+            assert.ok(symbols.some(symbol => symbol.name === 'macro_tests'));
+            const sample = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, 'format.puml');
+            fs.writeFileSync(sample.fsPath, '@startuml\n        A -> B\n@enduml');
+            await vscode.workspace.openTextDocument(sample);
+            await waitFor(() => vscode.languages.getDiagnostics(sample).some(d => d.severity === vscode.DiagnosticSeverity.Warning),
+                'expected a diagnostic for the unnamed diagram');
+            const edits = await vscode.commands.executeCommand<vscode.TextEdit[]>(
+                'vscode.executeFormatDocumentProvider', sample, { tabSize: 4, insertSpaces: true });
+            assert.ok(edits.some(edit => edit.range.start.line === 1), 'expected an indentation change');
             const md = ext.exports.extendMarkdownIt(require('markdown-it')());
             const html = md.render('~~~plantuml\n@startuml\nA -> B: List<Item> & Map\n@enduml\n~~~');
             assert.ok(html.includes('List&lt;Item&gt; &amp; Map'), html);
@@ -62,6 +80,8 @@ export async function run() {
             for (const { command } of ext.packageJSON.contributes.commands) {
                 await vscode.commands.executeCommand(command);
             }
+            await showMarkdownPreview();
+            assert.strictEqual(vscode.workspace.isTrusted, false);
             assert.ok(!fs.existsSync(process.env.PUML_TEST_MARKER));
             assert.ok(!fs.existsSync(path.join(path.dirname(uri.fsPath), 'out')));
         }

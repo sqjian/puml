@@ -53,6 +53,8 @@ Launch VS Code Quick Open (Ctrl+P), paste the following command, and press enter
 
 ## Requirements
 
+Use VS Code 1.74 or later. Virtual workspaces support editing. Rendering and file operations require a file-based environment on the extension host.
+
 ### Native (default)
 
 1. Download the **Executable (GraalVM native image)** archive for your operating system and CPU from [PlantUML releases](https://github.com/plantuml/plantuml/releases). Extract the archive on the machine where the VS Code extension runs, including when using SSH, WSL or a container.
@@ -129,8 +131,9 @@ To new projects, it's recommended not to rely on `diagramsRoot` and configure al
 
 ## Preview Demos
 
+In a trusted workspace, press **Alt+D** (**Option+D** on macOS) with focus in a text editor. The shortcut works across languages. For diagrams embedded in Java, TypeScript, Markdown or other files, place the cursor between `@startuml` and `@enduml`. In a PlantUML file the whole document can also serve as a diagram.
 
-Preview page provides various zoom/pan actions and snap feature:
+Automatic updates reuse the panel and preserve the selected page and zoom. Closing the panel or starting another render cancels pending preview work. Use Tab to reach controls and Esc to close help. Diagram links support HTTP and HTTPS URLs without embedded credentials.
 
 - Zoom operations (since version 2.7.0): 
     - Zoom to select area
@@ -150,7 +153,7 @@ Preview page provides various zoom/pan actions and snap feature:
 
 Auto update:
 
-![audo update demo](images/auto_update_demo.gif)
+![Auto update demo](images/auto_update_demo.gif)
 
 zoom & scroll:
 
@@ -248,11 +251,13 @@ Translations are welcome. [lang.nls.json](https://github.com/sqjian/puml/blob/ma
 
 ![languages demo](images/langs_demo.png)
 
-## MarkDown integrating
+## Markdown Integration
 
 ![markdown demo](images/markdown_demo.png)
 
-`@startuml / @enduml` is still recommended, so that PlantUML code in Markdown can be managed by other function of this plugin.
+Use a `plantuml`, `puml` or `uml` fenced code block and configure `plantuml.server` to display diagrams in VS Code's Markdown preview. The server receives diagram content, including expanded local includes, even if the editor preview uses Native. In Restricted Mode or without a configured server, the Markdown preview shows source text.
+
+Include `@startuml` and `@enduml` to use the editor preview and export commands on the same diagram.
 
 ## Extension Settings
 
@@ -280,12 +285,14 @@ Export Settings:
 - `plantuml.exportFormat`: format to export. default is not set, user may pick one format everytime exports. You can still set a format for it if you don't want to pick.
 - `plantuml.exportSubFolder`: export diagrams to a folder which has same name with host file.
 -	`plantuml.exportIncludeFolderHeirarchy`: include folder heiracrchy between the root and the source diagram in the exported file path.
-- `plantuml.exportConcurrency`: decides concurrency count when export multiple diagrams.
+- `plantuml.exportConcurrency` sets the maximum number of diagrams to export concurrently with Native. Use a positive integer.
 - `plantuml.exportMapFile`: Determine whether export image map (.cmapx) file when export.
 
 Preview Settings:
 
-- `plantuml.previewAutoUpdate`: Dedecides if automatically update the preview window.
+- `plantuml.previewAutoUpdate` refreshes the preview after edits.
+- `plantuml.previewSnapIndicators` displays indicators at the edges of the preview.
+- `plantuml.previewSwapMouseButtons` swaps the mouse buttons for zooming and panning.
 
 Other Settings:
 
@@ -329,7 +336,7 @@ Thanks for your encouragements!
 Use Node.js 24.5 or later and the pnpm version pinned in `package.json`. Run
 `pnpm install --frozen-lockfile` from the repository root.
 
-- `pnpm compile` generates the PlantUML grammar and compiles TypeScript.
+- `pnpm compile` generates the grammar, validates translations, builds VS Code localization bundles and compiles TypeScript.
 - `pnpm watch` generates the grammar and watches TypeScript files. Run
   `pnpm buildsyntax` again after editing the grammar.
 - Press F5 with **Run Extension** or **Launch Tests** to start the watch task
@@ -339,7 +346,8 @@ Use Node.js 24.5 or later and the pnpm version pinned in `package.json`. Run
   executable. Set `VSCODE_VERSION` to select a specific release. On headless Linux, run `xvfb-run -a pnpm test`. Set
   `PLANTUML_TEST_BIN` to an installed PlantUML executable to enable the Native
   integration test. The other tests use a stand-in command and a loopback HTTP server.
-- `pnpm package` builds a VSIX in the repository root. CI extracts the VSIX
+- `node scripts/test.js --smoke` checks activation in isolated VS Code profiles after compilation. Use this entry point for VS Code 1.74.0. The full Mocha suite targets stable VS Code.
+- `pnpm package` builds a VSIX in the repository root. CI extracts the same VSIX
   and sets `EXTENSION_PATH` to the extracted extension directory for testing.
 
-The VSIX contains no PlantUML executable or JAR.
+The VSIX contains no runtime npm dependencies, PlantUML executable or JAR.

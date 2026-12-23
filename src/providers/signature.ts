@@ -8,7 +8,7 @@ export class Signature extends vscode.Disposable implements vscode.SignatureHelp
     constructor() {
         super(() => this.dispose());
         let sel: vscode.DocumentSelector = [
-            { language: languageid },
+            { scheme: '*', language: languageid },
         ];
         this._disposables.push(
             vscode.languages.registerSignatureHelpProvider(sel, this, "(", ",")

@@ -85,9 +85,7 @@ export class Diagram {
         return this._contentWithInclude || (this._contentWithInclude = getContentWithInclude(this));
     }
     isEqual(d: Diagram): boolean {
-        if (this.parentUri.scheme !== d.parentUri.scheme) return false;
-        if (this.dir !== d.dir) return false;
-        if (this.fileName !== d.fileName) return false;
+        if (this.parentUri.toString() !== d.parentUri.toString()) return false;
         if (!this.start || !d.start) return false;
         if (!this.start.isEqual(d.start)) return false;
         return true;

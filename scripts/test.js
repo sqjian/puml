@@ -1,3 +1,4 @@
+const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -15,6 +16,18 @@ async function main() {
         const workspace = path.join(dir, 'workspace');
         fs.mkdirSync(workspace);
         fs.mkdirSync(path.join(profile, 'User'), { recursive: true });
+        let requests = 0;
+        const server = http.createServer((req, res) => {
+            requests++;
+            req.resume();
+            res.end('<svg/>');
+        });
+        if (scenario === 'restricted') {
+            await new Promise((resolve, reject) => {
+                server.once('error', reject);
+                server.listen(0, '127.0.0.1', resolve);
+            });
+        }
         fs.writeFileSync(path.join(profile, 'User/settings.json'), JSON.stringify({
             'telemetry.telemetryLevel': 'off',
             'workbench.startupEditor': 'none',
@@ -27,7 +40,7 @@ async function main() {
             ...(scenario === 'restricted' && {
                 'plantuml.bin': process.execPath,
                 'plantuml.binArgs': [path.resolve(__dirname, '../test/testFixture/plantuml.js')],
-                'plantuml.server': 'http://127.0.0.1:1',
+                'plantuml.server': 'http://127.0.0.1:' + server.address().port,
                 'plantuml.exportFormat': 'svg',
                 'plantuml.urlFormat': 'svg',
             }),
@@ -40,6 +53,8 @@ async function main() {
                 enableWorkspaceTrust: scenario === 'restricted',
                 launchArgs: ['--disable-extensions', '--user-data-dir=' + profile, workspace],
             });
+            if (requests) throw new Error('Unexpected rendering requests in Restricted Mode: ' + requests);
+            if (fs.existsSync(path.join(dir, 'invoked'))) throw new Error('Unexpected native process in Restricted Mode');
             const logs = path.join(profile, 'logs');
             for (const file of fs.readdirSync(logs, { recursive: true })) {
                 if (!file.endsWith('exthost.log') && !file.endsWith('-puml.log')) continue;
@@ -49,6 +64,7 @@ async function main() {
                 if (failure) throw new Error(file + '\n' + failure);
             }
         } finally {
+            if (server.listening) server.close();
             fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4 });
         }
     }

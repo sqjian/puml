@@ -182,6 +182,34 @@ suite('PlantUML renderers', () => {
         }
     });
 
+    test('retries GET on unsupported POST but leaves other failures alone', async () => {
+        settings.render = 'PlantUMLServer';
+        const methods: string[] = [];
+        let status = 503;
+        const server = http.createServer((req, res) => {
+            methods.push(req.method);
+            req.resume();
+            if (req.method === 'POST') res.writeHead(status).end();
+            else res.end('<svg/>');
+        });
+        await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+        try {
+            const address = server.address();
+            assert.ok(typeof address === 'object' && address);
+            settings.server = 'http://127.0.0.1:' + address.port + '/plantuml';
+            const file = path.join(dir, 'diagram.svg');
+            await assert.rejects(exportDiagram(diagram, 'svg', file, undefined).promise);
+            assert.deepStrictEqual(methods, ['POST']);
+            assert.ok(!fs.existsSync(file));
+            status = 405;
+            await exportDiagram(diagram, 'svg', file, undefined).promise;
+            assert.deepStrictEqual(methods, ['POST', 'POST', 'GET']);
+            assert.strictEqual(fs.readFileSync(file, 'utf8'), '<svg/>');
+        } finally {
+            server.close();
+        }
+    });
+
     if (process.env.PLANTUML_TEST_BIN) {
         test('renders and extracts a real Native diagram with includes, maps and multiple pages', async () => {
             settings.bin = process.env.PLANTUML_TEST_BIN;

@@ -23,7 +23,7 @@ export function makePlantumlURL(server: string, diagram: Diagram, format: string
 export function getDiagramURIComponent(s: string): string {
     let opt: zlib.ZlibOptions = { level: 9 };
     let d = zlib.deflateRawSync(Buffer.from(s), opt) as Buffer;
-    let b = encode64(String.fromCharCode(...d.subarray(0)));
+    let b = encode64(d.toString('latin1'));
     return b;
 }
 

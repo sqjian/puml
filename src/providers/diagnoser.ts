@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { diagramsOf } from '../plantuml/diagram/tools';
-import { Uri } from 'vscode';
 import { localize } from '../plantuml/common';
 import { config } from '../plantuml/config';
 
@@ -18,9 +17,10 @@ export class Diagnoser extends vscode.Disposable {
         this._disposables.push(
             this.DiagnosticCollection,
             vscode.workspace.onDidOpenTextDocument(doc => this.diagnose(doc)),
-            vscode.workspace.onDidChangeTextDocument(e => this.diagnose(e.document)),
+            vscode.workspace.onDidChangeTextDocument(e => { if (e.contentChanges.length) this.diagnose(e.document); }),
             vscode.workspace.onDidCloseTextDocument(doc => this.removeDiagnose(doc)),
         );
+        vscode.workspace.textDocuments.forEach(doc => this.diagnose(doc));
     }
 
     dispose() {
@@ -31,7 +31,7 @@ export class Diagnoser extends vscode.Disposable {
         if (document.languageId !== this.langID) return;
         let diagrams = diagramsOf(document);
         let diagnostics: vscode.Diagnostic[] = [];
-        let names = {};
+        const names = new Set<string>();
         diagrams.map(d => {
             let range = document.lineAt(d.start.line).range;
             if (config.lintDiagramNoName(d.parentUri) && !d.nameRaw) {
@@ -43,7 +43,7 @@ export class Diagnoser extends vscode.Disposable {
                     )
                 );
             }
-            if (names[d.name]) {
+            if (names.has(d.name)) {
                 diagnostics.push(
                     new vscode.Diagnostic(
                         range,
@@ -52,7 +52,7 @@ export class Diagnoser extends vscode.Disposable {
                     )
                 );
             } else {
-                names[d.name] = true;
+                names.add(d.name);
             }
         });
         this.removeDiagnose(document);
