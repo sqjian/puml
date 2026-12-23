@@ -26,9 +26,7 @@ export function exportDiagram(diagram: Diagram, format: string, savePath: string
         // when exporting to buffer include map to make links clickable
         const mapTask = renderer.getMapData(diagram, savePath);
         // https://github.com/qjebbs/vscode-plantuml/issues/579
-        mapTask.promise = mapTask.promise.catch(e => {
-            return Promise.resolve([]);
-        })
+        mapTask.promise = mapTask.promise.catch(() => []);
         return combine(renderTask, mapTask);
     }
 
@@ -45,9 +43,16 @@ export function exportDiagram(diagram: Diagram, format: string, savePath: string
 }
 
 function combine(taskA: RenderTask, taskB: RenderTask): RenderTask {
+    const cancel = () => {
+        taskA.cancel();
+        taskB.cancel();
+    };
     return {
-        // Native tasks start each page on demand. Cancel the processes active now.
+        cancel,
         get processes() { return [...taskA.processes, ...taskB.processes]; },
-        promise: Promise.all([taskA.promise, taskB.promise]).then(([images, maps]) => images.concat(maps)),
+        promise: Promise.all([taskA.promise, taskB.promise]).then(
+            ([images, maps]) => images.concat(maps),
+            error => { cancel(); throw error; }
+        ),
     };
 }

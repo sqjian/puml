@@ -1,4 +1,4 @@
-import { IRender, RenderTask } from './interfaces'
+import { IRender, RenderTask } from './interfaces';
 import { Diagram } from '../diagram/diagram';
 import { config } from '../config';
 import { localize } from '../common';
@@ -6,81 +6,48 @@ import { addFileIndex } from '../tools';
 import { httpWrapper } from './httpWrapper';
 import { HTTPError } from './httpErrors';
 
-interface Dictionary<T> {
-    [key: string]: T;
-}
-let noPOSTServers: Dictionary<boolean> = {};
-let POSTSupportiveServers: Dictionary<boolean> = {};
-
 class PlantumlServer implements IRender {
-    /**
-     * Indicates the exporter should limt concurrency or not.
-     * @returns boolean
-     */
+    private readonly supportsPost = new Map<string, boolean>();
+
     limitConcurrency(): boolean {
         return false;
     }
-    /**
-     * formats return an string array of formats that the exporter supports.
-     * @returns an array of supported formats
-     */
+
     formats(): string[] {
-        return [
-            "png",
-            "svg",
-            "txt",
-            "pdf"
-        ];
+        return ['png', 'svg', 'txt', 'pdf'];
     }
-    /**
-     * export a diagram to file or to Buffer.
-     * @param diagram The diagram to export.
-     * @param format format of export file.
-     * @param savePath if savePath is given, it exports to a file, or, to Buffer.
-     * @returns ExportTask.
-     */
+
     render(diagram: Diagram, format: string, savePath: string): RenderTask {
-        let server = config.server(diagram.parentUri);
-        if (!server) {
-            return <RenderTask>{
-                processes: [],
-                promise: Promise.reject(localize(53, null)),
-            };
-        }
-        let allPms = [...Array(diagram.pageCount).keys()].map(
-            (index) => {
-                let savePath2 = savePath ? addFileIndex(savePath, index, diagram.pageCount) : "";
-                if (noPOSTServers[server]) {
-                    // Servers like the official one doesn't support POST
-                    return httpWrapper("GET", server, diagram, format, index, savePath2);
-                } else {
-                    return httpWrapper("POST", server, diagram, format, index, savePath2)
-                        .then(buf => {
-                            POSTSupportiveServers[server] = true
-                            return buf
-                        })
-                        .catch(
-                            err => {
-                                if (err instanceof HTTPError && err.isResponeError && !POSTSupportiveServers[server]) {
-                                    // do not retry POST again, if the server gave unexpected respone
-                                    noPOSTServers[server] = true
-                                    // fallback to GET
-                                    return httpWrapper("GET", server, diagram, format, index, savePath2)
-                                }
-                                return Promise.reject(err)
-                            }
-                        )
-                }
-            },
-            Promise.resolve(Buffer.alloc(0))
-        );
-        return <RenderTask>{
-            processes: [],
-            promise: Promise.all(allPms),
-        }
+        const server = config.server(diagram.parentUri);
+        const controller = new AbortController();
+        const cancel = () => controller.abort();
+        const pages = Array.from({ length: diagram.pageCount }, async (_, index) => {
+            if (!server) throw new Error(localize(53, null));
+            const file = savePath ? addFileIndex(savePath, index, diagram.pageCount) : '';
+            const request = (method: 'GET' | 'POST') =>
+                httpWrapper(method, server, diagram, format, index, file, controller.signal);
+            if (this.supportsPost.get(server) === false) return request('GET');
+            try {
+                const data = await request('POST');
+                this.supportsPost.set(server, true);
+                return data;
+            } catch (error) {
+                // Retry only unsupported POST requests, never cancellations or transient failures.
+                if (controller.signal.aborted || this.supportsPost.get(server) ||
+                    !(error instanceof HTTPError) || ![404, 405, 501].some(code => error.isHTTPCode(code))) throw error;
+                this.supportsPost.set(server, false);
+                return request('GET');
+            }
+        });
+        return {
+            processes: [], cancel,
+            promise: Promise.all(pages).catch(error => { cancel(); throw error; }),
+        };
     }
+
     getMapData(diagram: Diagram, savePath: string): RenderTask {
-        return this.render(diagram, "map", savePath);
+        return this.render(diagram, 'map', savePath);
     }
 }
+
 export const plantumlServer = new PlantumlServer();

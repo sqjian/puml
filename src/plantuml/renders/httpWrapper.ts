@@ -1,112 +1,55 @@
 import { requireRenderAccess } from '../access';
 import * as http from 'http';
 import * as https from 'https';
-import * as url from 'url';
 import * as fs from 'fs';
+import { localize } from '../common';
 import { makePlantumlURL } from '../plantumlURL';
 import { Diagram, diagramStartReg } from '../diagram/diagram';
 import { RenderError } from './interfaces';
 import { HTTPErrorType, HTTPError } from './httpErrors';
 
-export function httpWrapper(method: string, server: string, diagram: Diagram, format: string, index: number, savePath?: string): Promise<Buffer> {
+export async function httpWrapper(method: 'POST' | 'GET', server: string, diagram: Diagram, format: string,
+    index: number, savePath: string, signal: AbortSignal): Promise<Buffer> {
     requireRenderAccess(diagram.parentUri);
-    let requestPath: string, requestUrl: string;
-    requestPath = [server, format, index, "..."].join("/");
-    switch (method) {
-        case "GET":
-            requestUrl = makePlantumlURL(server, diagram, format, index);
-            break;
-        case "POST":
-            // "om80" is used to bypass the pagination bug of the POST method.
-            // https://github.com/plantuml/plantuml-server/pull/74#issuecomment-551061156
-            requestUrl = [server, format, index, "om80"].join("/");
-            break;
-        default:
-            return Promise.reject("Unsupported request method: " + method);
-    }
-
-    return new Promise<Buffer>((resolve, reject) => {
-        let buffBody: Buffer[] = [];
-        let buffBodyLen = 0;
-        let response: http.IncomingMessage;
-        let httpError: HTTPError;
-
-        let u = url.parse(requestUrl);
-        let options = <https.RequestOptions>{
-            protocol: u.protocol,
-            auth: u.auth,
-            host: u.host,
-            hostname: u.hostname,
-            port: parseInt(u.port),
-            path: u.path,
-            method: method,
-            headers: {
-                "Content-Type": 'text/plain; charset=utf-8',
-            },
-        };
-
-        let responseCallback = (res: http.IncomingMessage) => {
-            // console.log('STATUS: ' + res.statusCode);
-            // console.log('HEADERS: ' + JSON.stringify(res.headers));
-            response = res
-            // res.setEncoding('utf8');
-            res.on('data', function (chunk: Buffer) {
-                buffBody.push(chunk);
-                buffBodyLen += chunk.length;
-            });
-        }
-
-        let closeCallback = () => {
-            if (httpError) {
-                reject(httpError);
-                return;
-            }
-
-            let body = Buffer.concat(buffBody, buffBodyLen);
-            if (response.statusCode === 200) {
-                if (savePath) {
-                    if (body.length) {
-                        fs.writeFileSync(savePath, body);
-                        body = Buffer.from(savePath);
-                    } else {
-                        body = Buffer.from("");
-                    }
+    // om80 avoids the pagination bug in PlantUML Server POST requests.
+    const url = new URL(method === 'GET' ? makePlantumlURL(server, diagram, format, index)
+        : [server, format, index, 'om80'].join('/'));
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error(localize(53, null));
+    const transport = url.protocol === 'http:' ? http : https;
+    const input = method === 'POST' ? diagram.contentWithInclude : undefined;
+    const body = await new Promise<Buffer>((resolve, reject) => {
+        const request = transport.request(url, {
+            method, signal, headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        }, response => {
+            const chunks: Buffer[] = [];
+            response.on('data', chunk => chunks.push(chunk));
+            response.once('error', reject);
+            response.once('end', () => {
+                const data = Buffer.concat(chunks);
+                const headers = response.headers;
+                if (response.statusCode === 200) {
+                    resolve(data);
+                } else if (headers['x-plantuml-diagram-error']) {
+                    const error = parsePlantumlError(String(headers['x-plantuml-diagram-error']),
+                        Number(headers['x-plantuml-diagram-error-line']),
+                        String(headers['x-plantuml-diagram-description'] || ''), diagram);
+                    reject(<RenderError>{ error, out: data });
+                } else {
+                    const error = new Error(response.statusCode + ' ' + response.statusMessage + '\n' +
+                        method + ' ' + url.origin + '/' + format + '/' + index);
+                    reject(new HTTPError(error, HTTPErrorType.ResponeError, response.statusCode));
                 }
-                // console.log('get response of', method, 'method');
-                resolve(body);
-            } else if (response.headers['x-plantuml-diagram-error']) {
-                let msg = parsePlantumlError(
-                    response.headers['x-plantuml-diagram-error'] as string,
-                    parseInt(response.headers['x-plantuml-diagram-error-line'] as string),
-                    response.headers['x-plantuml-diagram-description'] as string,
-                    diagram
-                );
-                reject(<RenderError>{ error: msg, out: body });
-            } else {
-                let err = new Error(
-                    response.statusCode + " " + response.statusMessage + "\n\n" +
-                    method + " " + requestPath
-                );
-                httpError = new HTTPError(err, HTTPErrorType.ResponeError, response.statusCode);
-                reject(httpError);
-            }
-        };
-
-        let req = u.protocol == "http:" ?
-            http.request(options, responseCallback) :
-            https.request(options, responseCallback)
-
-        req.on('error', (err: Error) => {
-            httpError = new HTTPError(err, HTTPErrorType.NetworkError);
+            });
         });
-
-        req.on('close', closeCallback);
-
-        if (method == "POST") {
-            req.write(diagram.contentWithInclude, "utf8");
-        }
-        req.end();
+        const timeout = setTimeout(() => request.destroy(new Error('PlantUML request timed out')), 30000);
+        request.once('close', () => clearTimeout(timeout));
+        request.once('error', reject);
+        request.end(input);
     });
+    if (!savePath || !body.length) return body;
+    if (signal.aborted) throw new Error('Cancelled');
+    await fs.promises.writeFile(savePath, body);
+    return Buffer.from(savePath);
 }
 
 function parsePlantumlError(error: string, line: number, description: string, diagram: Diagram): string {

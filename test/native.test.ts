@@ -8,6 +8,7 @@ import * as vscode from 'vscode';
 import { config } from '../src/plantuml/config';
 import { Diagram } from '../src/plantuml/diagram/diagram';
 import { appliedRender } from '../src/plantuml/exporter/appliedRender';
+import { exportDiagrams } from '../src/plantuml/exporter/exportDiagrams';
 import { exportDiagram } from '../src/plantuml/exporter/exportDiagram';
 import { languageCompletions } from '../src/plantuml/intellisense/languageCompletion';
 import { RenderError } from '../src/plantuml/renders/interfaces';
@@ -75,8 +76,8 @@ suite('PlantUML renderers', () => {
         assert.strictEqual(task.processes.length, 2);
         const closed = task.processes.map(child => new Promise(resolve => {
             child.once('close', resolve);
-            child.kill();
         }));
+        task.cancel();
         await assert.rejects(task.promise);
         await Promise.all(closed);
         assert.deepStrictEqual(task.processes, []);
@@ -109,6 +110,51 @@ suite('PlantUML renderers', () => {
         const image = vscode.Uri.file(path.join(dir, 'test image.png'));
         const metadata = await extractImageSource(image);
         assert.deepStrictEqual(JSON.parse(metadata).args, ['-config', 'file with spaces', '-metadata', image.fsPath]);
+    });
+
+    test('returns every diagram in order even with a fractional concurrency setting', async () => {
+        settings.exportConcurrency = 1.5;
+        settings.exportSubFolder = false;
+        const diagrams = ['First', 'Second', 'Third'].map(name => {
+            const item = new Diagram('@startuml ' + name + '\nA -> B\n@enduml');
+            item.parentUri = diagram.parentUri;
+            item.path = diagram.path;
+            item.dir = dir;
+            return item;
+        });
+        const results = await exportDiagrams(diagrams, 'svg', undefined);
+        assert.deepStrictEqual(results.map(([file]) => path.basename(file.toString())), ['First.svg', 'Second.svg', 'Third.svg']);
+    });
+
+    test('aborts both server requests and can render again without a GET retry', async () => {
+        settings.render = 'PlantUMLServer';
+        const requests: string[] = [];
+        const closed: Promise<void>[] = [];
+        let ready: () => void;
+        const received = new Promise<void>(resolve => ready = resolve);
+        const server = http.createServer((req, res) => {
+            req.resume();
+            requests.push(req.method);
+            if (requests.length > 2) return res.end('<svg/>');
+            closed.push(new Promise<void>(resolve => res.once('close', resolve)));
+            if (requests.length === 2) ready();
+        });
+        await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+        try {
+            const address = server.address();
+            assert.ok(typeof address === 'object' && address);
+            settings.server = 'http://127.0.0.1:' + address.port;
+            const task = exportDiagram(diagram, 'svg', '', undefined);
+            await received;
+            task.cancel();
+            await assert.rejects(task.promise);
+            await Promise.all(closed);
+            const pages = await exportDiagram(diagram, 'svg', '', undefined).promise;
+            assert.strictEqual(pages.length, 2);
+            assert.deepStrictEqual(requests, Array(4).fill('POST'));
+        } finally {
+            server.close();
+        }
     });
 
     test('previews and exports with a server without accessing native settings', async () => {

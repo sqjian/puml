@@ -47,10 +47,23 @@ class NativeRender implements IRender {
 
     private createTask(diagram: Diagram, savePath: string, format?: string): RenderTask {
         const processes: ChildProcess[] = [];
-        return { processes, promise: this.renderPages(diagram, savePath, format, processes) };
+        const controller = new AbortController();
+        return {
+            processes,
+            promise: this.renderPages(diagram, savePath, format, processes, controller.signal),
+            cancel() {
+                if (controller.signal.aborted) return;
+                controller.abort();
+                for (const child of processes) {
+                    child.kill();
+                    const timer = setTimeout(() => child.kill('SIGKILL'), 1000);
+                    child.once('close', () => clearTimeout(timer));
+                }
+            }
+        };
     }
 
-    private async renderPages(diagram: Diagram, savePath: string, format: string, processes: ChildProcess[]): Promise<Buffer[]> {
+    private async renderPages(diagram: Diagram, savePath: string, format: string, processes: ChildProcess[], signal: AbortSignal): Promise<Buffer[]> {
         const paths = includePaths(diagram);
         const args = ['-charset', 'utf-8'];
         if (paths.length) args.unshift('-Dplantuml.include.path=' + paths.join(path.delimiter));
@@ -61,10 +74,12 @@ class NativeRender implements IRender {
 
         const pages: Buffer[] = [];
         for (let index = 0; index < diagram.pageCount; index++) {
+            if (signal.aborted) throw new Error('Cancelled');
             const params = [...args, '-pipeimageindex', String(index)];
             let output: Buffer;
             try {
                 output = await runPlantUML(diagram.parentUri, params, diagram.content, processes);
+                if (signal.aborted) throw new Error('Cancelled');
                 if (format && !output.length) {
                     throw <RenderError>{ error: localize(54, null, format), out: output };
                 }

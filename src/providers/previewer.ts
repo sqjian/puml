@@ -81,14 +81,17 @@ export class Previewer implements vscode.Disposable {
 
     private cancel() {
         clearTimeout(this.timer);
-        this.task?.processes?.forEach(child => child.kill());
+        this.task?.cancel();
         this.task = undefined;
     }
 
     private watch() {
         const schedule = () => {
             this.cancel();
-            this.timer = setTimeout(() => this.update(), 500);
+            const editor = vscode.window.activeTextEditor;
+            this.timer = setTimeout(() => {
+                if (editor === vscode.window.activeTextEditor) void this.update();
+            }, 500);
         };
         this.watchers.push(
             vscode.workspace.onDidChangeTextDocument(e => {

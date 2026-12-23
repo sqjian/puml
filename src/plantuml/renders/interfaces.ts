@@ -16,17 +16,14 @@ export interface RenderError {
 
 export interface RenderTask {
     /**
-     * Processes spawned by the task. You may kill them before cancelling the task.
+     * Processes spawned by the task. Useful for tracking process lifetimes.
      */
-    processes?: child_process.ChildProcess[];
+    processes: child_process.ChildProcess[];
     /**
      * A Promise of Buffer[], represents rendered digram pages or exported file paths
      */
     promise: Promise<Buffer[]>;
-    /**
-     * Indicates the task is canceled or not
-     */
-    canceled?: boolean;
+    cancel(): void;
 }
 
 export interface IRender {
