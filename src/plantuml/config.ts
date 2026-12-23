@@ -1,51 +1,29 @@
 import * as vscode from 'vscode';
-import * as os from 'os';
-import * as fs from 'fs';
 import * as path from 'path';
-import { localize, extensionPath } from './common';
-import { ConfigReader, ConfigCache } from './configReader';
-import { javaCommandExists, testJava } from './tools';
+import { localize } from './common';
+import { ConfigReader } from './configReader';
 
 export const RenderType = {
-    Local: 'Local',
+    Native: 'Native',
     PlantUMLServer: 'PlantUMLServer'
 };
 
 class Config extends ConfigReader {
-    private _jar: ConfigCache<string> = {};
-    private _java: ConfigCache<string> = {};
-
     constructor() {
         super('plantuml');
     }
 
-    onChange(e) {
-        this._jar = {};
-        this._java = {};
+    bin(uri: vscode.Uri): string {
+        const bin = this.read<string>('bin', uri)?.trim();
+        if (!bin) return process.platform === 'win32' ? 'plantuml.exe' : 'plantuml';
+        // Leave bare command names to PATH, resolve relative paths against this workspace.
+        const folder = uri && vscode.workspace.getWorkspaceFolder(uri);
+        return folder && !path.isAbsolute(bin) && /[\\/]/.test(bin)
+            ? path.resolve(folder.uri.fsPath, bin) : bin;
     }
 
-    jar(uri: vscode.Uri): string {
-        let folder = uri ? vscode.workspace.getWorkspaceFolder(uri) : undefined;
-        let folderPath = folder ? folder.uri.fsPath : "";
-        return this._jar[folderPath] || (() => {
-            let jar = this.read<string>('jar', uri, (folderUri, value) => {
-                if (!value) return "";
-                if (!path.isAbsolute(value))
-                    value = path.join(folderUri.fsPath, value);
-                return value;
-            });
-            let intJar = path.join(extensionPath, "plantuml.jar");
-            if (!jar) {
-                jar = intJar;
-            } else {
-                if (!fs.existsSync(jar)) {
-                    vscode.window.showWarningMessage(localize(19, null));
-                    jar = intJar;
-                }
-            }
-            this._jar[folderPath] = jar;
-            return jar;
-        })();
+    binArgs(uri: vscode.Uri): string[] {
+        return this.read<string[]>('binArgs', uri) || [];
     }
 
     fileExtensions(uri: vscode.Uri): string {
@@ -112,7 +90,7 @@ class Config extends ConfigReader {
     }
 
     server(uri: vscode.Uri): string {
-        return this.read<string>('server').trim().replace(/\/+$/g, "");
+        return this.read<string>('server', uri).trim().replace(/\/+$/g, "");
     }
 
     get urlFormat(): string {
@@ -124,7 +102,7 @@ class Config extends ConfigReader {
     }
 
     render(uri: vscode.Uri): string {
-        return this.read<string>('render') || "Local";
+        return this.read<string>('render', uri) || RenderType.Native;
     }
 
     includepaths(uri: vscode.Uri): string[] {
@@ -132,29 +110,6 @@ class Config extends ConfigReader {
     }
     lintDiagramNoName(uri: vscode.Uri): boolean {
         return this.read<boolean>('lintDiagramNoName', uri);
-    }
-    commandArgs(uri: vscode.Uri): string[] {
-        return this.read<string[]>('commandArgs', uri) || [];
-    }
-    jarArgs(uri: vscode.Uri): string[] {
-        return this.read<string[]>('jarArgs', uri) || [];
-    }
-    java(uri: vscode.Uri): string {
-        let folder = uri ? vscode.workspace.getWorkspaceFolder(uri) : undefined;
-        let folderPath = folder ? folder.uri.fsPath : "";
-        return this._java[folderPath] || (() => {
-            let java = this.read<string>('java') || "java";
-            if (java == "java") {
-                if (javaCommandExists()) this._java[folderPath] = java;
-            } else {
-                if (testJava(java)) {
-                    this._java[folderPath] = java;
-                } else {
-                    vscode.window.showWarningMessage(localize(54, null, java));
-                }
-            }
-            return java;
-        })();
     }
 }
 

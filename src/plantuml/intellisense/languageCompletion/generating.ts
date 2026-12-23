@@ -1,25 +1,15 @@
-import { config, RenderType } from "../../config";
-import * as child_process from 'child_process';
 import * as vscode from 'vscode';
-import { processWrapper } from "../../renders/processWrapper";
-import { LanguageWord, REG_CLEAN_LABEL } from "./shared";
+import { runPlantUML } from '../../renders/processWrapper';
+import { LanguageWord, REG_CLEAN_LABEL } from './shared';
 
-export function getLanguageWords(): Promise<LanguageWord[]> {
-    let java = config.java(undefined);
-    if (config.render(undefined) !== RenderType.Local || !java) {
-        return Promise.resolve([]);
+export async function getLanguageWords(uri: vscode.Uri): Promise<LanguageWord[]> {
+    try {
+        const output = await runPlantUML(uri, ['-language']);
+        return processWords(output.toString());
+    } catch {
+        // Completion is also available before the user has installed PlantUML.
+        return [];
     }
-    let params = [
-        '-Djava.awt.headless=true',
-        '-jar',
-        config.jar(null),
-        "-language",
-    ];
-    let ps = child_process.spawn(java, params);
-    return processWrapper(ps).then(
-        buf => processWords(buf.toString()),
-        () => []
-    )
 }
 
 function processWords(value: string): LanguageWord[] {

@@ -1,28 +1,16 @@
-# PlantUML README
+# puml
 
-Rich PlantUML support for Visual Studio Code.
+Preview and export PlantUML diagrams in VS Code with a local native executable or PlantUML Server.
 
 [![Build Status](https://github.com/sqjian/vscode-plantuml/actions/workflows/ci.yml/badge.svg)](https://github.com/sqjian/vscode-plantuml/actions/workflows/ci.yml)
 
-<!-- [Donate by Paypal](https://paypal.me/qjebbs "If you like this plugin, you can buy me a coffee. Feel free if you don't want to, since it's free!")
-|
-[Donate by AliPay](https://github.com/qjebbs/vscode-plantuml/blob/master/images/alipay.png?raw=true)
-|
-[PlantUML Document](http://plantuml.com/sitemap-language-specification) -->
+`puml` is an independent fork of [PlantUML by jebbs](https://github.com/qjebbs/vscode-plantuml) under the [MIT license](LICENSE.txt). It keeps the `plantuml.*` settings and commands. Disable the original extension before enabling this one to avoid duplicate commands.
 
-## Notice
+## Upgrading to Native
 
-The server render is now very recommended by this extension, since it's much faster and much easier to setup, while the major weakness has been improved:
+Local rendering now runs a [PlantUML native executable](https://github.com/plantuml/plantuml/releases) that you install separately. Change an explicit `"plantuml.render": "Local"` to `"Native"`, or remove the setting to use the new default. Existing `PlantUMLServer` settings still work.
 
-- Enables `POST` method, you can now render very-large diagrams
-- The extension comes with a new `include processor`, you won't encounter include problems again.
-
-To make sure you can benifit from this update, make sure your plantuml server enables `POST` support.
-
-If not, like the official <https://www.plantuml.com/plantuml>, the extension falls back to use `GET`, and you may still encounter `414 URI Too Long` errors. Setup your own server is recommended.
-
-[See also: About Render](#about-render)
-
+Remove `plantuml.java`, `plantuml.jar`, `plantuml.commandArgs` and `plantuml.jarArgs` from your settings. Move any supported PlantUML options to `plantuml.binArgs`. Leave out JVM options.
 
 ## Features
 
@@ -31,14 +19,14 @@ If not, like the official <https://www.plantuml.com/plantuml>, the extension fal
     - Zoom & scroll support.
     - Multi-Page Diagram support.
     - Instant preview, if diagram's been exported.
-    - From local or server.
+    - Render with Native or PlantUMLServer.
     - Snap to Border
 - Export Diagrams
     - At cursor, in current file, in whole workspace, in workspace selected.
     - Concurrent export.
     - Generate URLs.
     - Multi-Page Diagram support.
-    - From local or server.
+    - Render with Native or PlantUMLServer.
     - Image map (cmapx) support.
 - Editing Supports
     - Format PlantUML code. (**Deprecated**)
@@ -51,8 +39,6 @@ If not, like the official <https://www.plantuml.com/plantuml>, the extension fal
     - MarkDown integrating support. [View Demo](#markdown-integrating)
     - Extracting source from images support.
 
-> Notice: If you use customize `plantuml.jar`, please update to the latest version to enable `Multi-Page Diagram support`. (Later than `V1.2017.15`)
-
 >  Format PlantUML code is **Deprecated**. Don't depend on it, use it only when it works right. I had force disable it in auto-format cases (format on save).
 
 ## Supported Formats
@@ -63,53 +49,31 @@ If not, like the official <https://www.plantuml.com/plantuml>, the extension fal
 
 Launch VS Code Quick Open (Ctrl+P), paste the following command, and press enter.
 
-`ext install plantuml`
+`ext install sqjian.puml`
 
 ## Requirements
 
-Depend on which render you choose, plugin has diffrerent requirements.
+### Native (default)
 
-### Requirements for PlantUMLServer render
+1. Download the **Executable (GraalVM native image)** archive for your operating system and CPU from [PlantUML releases](https://github.com/plantuml/plantuml/releases). Extract the archive on the machine where the VS Code extension runs, including when using SSH, WSL or a container.
+2. Add its directory to `PATH` and restart VS Code, or set `plantuml.bin` to the full path of `plantuml` (`plantuml.exe` on Windows). On macOS and Linux, ensure that the file is executable.
+3. Install [Graphviz](https://graphviz.org/download/) if your diagrams need it. Open a diagram and press **Alt+D** (**Option+D** on macOS) to preview it.
 
-A plantuml server.  See [Use PlantUML Server as render](#use-plantuml-server-as-render).
+For example, to select a specific installation and pass a configuration file:
 
-### Requirements for Local render
-
-It's necessary to have following installed:
-
-- [Java][Java] : Platform for PlantUML running.
-- [Graphviz][Graphviz] : PlantUML requires it to calculate positions in diagram.
-
-[Java]: http://java.com/en/download/ "Download Java"
-[Graphviz]: http://www.graphviz.org/download/ "Download Graphviz"
-
-#### Quick Install for Mac
-
-```sh
-brew install --cask temurin
-brew install graphviz
+```json
+{
+  "plantuml.render": "Native",
+  "plantuml.bin": "/opt/plantuml/plantuml",
+  "plantuml.binArgs": ["-config", "/path/to/plantuml.config"]
+}
 ```
 
-#### Quick Install for Windows
+The extension runs the selected command directly. It does not download PlantUML or check how the command was built. If several commands share the same name, set `plantuml.bin` explicitly. If the command cannot start, the extension reports an error and keeps the diagram local.
 
-The plugin has an integrated copy of plantuml.jar and GraphViz, so you are normally good to go. 
-But if you want to use your own jar or a different version of GraphViz (maybe a newer version, or with many dependent jars):
+### PlantUMLServer
 
-- download the latest `plantuml.jar` or install it using chocolatey (see below). 
-- specify the jar location with the extension setting `plantuml.jar`.
-- specify the GraphViz installation by defining the Windows environment variable `GRAPHVIZ_DOT`, e.g., `c:\program files\graphviz\bin\dot.exe` if you installed plantuml with chocolatey, which automatically installs the latest GraphViz as a dependency.
-
-##### Choco install
-For windows users, [majkinetor](https://github.com/majkinetor) introduced a way to install plantuml and its dependencies easily. 
-Run `cmd.exe` as Administrator, and run two commands as follows (the first command is not needed and will fail if you already have chocolatey installed).
-
-```cmd
-@"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -Command "iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))" && SET "PATH=%PATH%;%ALLUSERSPROFILE%\chocolatey\bin"
-
-choco install plantuml
-```
-
-> If you've installed java, but still prompts "java not installed", please add java bin path to `PATH` environment variable.
+[Configure a PlantUML server](#use-plantuml-server-as-render) to preview and export without a local installation. The **Extract PlantUML Diagram Source from Image** command uses the local executable in either mode to read PNG metadata.
 
 ## Typical Files Organization
 
@@ -247,55 +211,32 @@ Press `Ctrl+Shift+O` to list all diagrams in the file. You can name the diagram 
 
 ## About Render
 
-Plugin supports two renders: `Local` and `PlantUMLServer`.
+| Feature | Native | PlantUMLServer |
+| --- | --- | --- |
+| Diagram preview and export | Local executable | HTTP requests to `plantuml.server` |
+| Completion | Executable keywords plus built-in words, with built-in words available if the command fails | Built-in words |
+| Extract source from PNG | Local executable | Local executable, only when requested |
 
-Local is the default and traditional way. If you care more about export speed, you should try PlantUMLServer.
+Native supports multi-page diagrams, image maps and local `!include` files. HTML export embeds a rendered SVG image in a standalone page. Available formats depend on the installed executable and the diagram type.
 
-```text
-Local: 6 documents, 9 digrams, 14 files exported in 24.149 seconds
-PlantUMLServer: 6 documents, 9 digrams, 14 files exported in 1.564 seconds
-```
-
-## Advantages and Disadvantages of PlantUMLServer Render
-
-Advantages:
-
-- 15X times faster export and much quicker preview response.
-- Don't have to set local enviroments if you have a server in your team.
-- You don't need `plantuml.exportConcurrency`, because it's unlimited in concurrency.
-
-Disadvantages:
-
-- ~~Cannot render very-large diagrams (414 URI Too Long).~~
-- ~~Cannot render diagrams with `!include` in it.~~
-- Less format support: png, svg, txt.
-- Some settings are not applicable: `plantuml.jar`, `plantuml.commandArgs`, `plantuml.jarArgs`.
+Markdown integration and diagram URL generation use `plantuml.server` independently of the preview and export mode.
 
 ## Use PlantUML Server as Render
 
+Use a server you trust with your diagrams and included files. For example, run [PlantUML Server](https://github.com/plantuml/plantuml-server) locally and add these settings:
 
-> To render very-large diagrams with include support, please make sure your plantuml server enables `POST` support.
->
-> If not, like the official <https://www.plantuml.com/plantuml>, the extension falls back to use `GET`, and you may still encounter `414 URI Too Long` errors.
->
-> Setup your own server is recommended.
-
-- You may already have a PlantUML server in your team, find the server address, like: `http://192.168.1.100:8080`.
-
-- If don't have one, set up [following the instructions](https://github.com/plantuml/plantuml-server), run with Docker is recommended. Find the server address, like: `http://localhost:8080`, or `http://192.168.1.100:8080` which is ready for sharing to your team.
-
-- Another option for running a PlantUML server on your local machine is to use the built in picowebserver, which can be as simple as running `java -jar plantuml.jar -picoweb`,  read more here: <https://plantuml.com/picoweb>
-
-- Open user setting, and configure like:
-
-```text
-"plantuml.server": "http://192.168.1.100:8080",
-"plantuml.render": "PlantUMLServer",
+```json
+{
+  "plantuml.server": "http://localhost:8080",
+  "plantuml.render": "PlantUMLServer"
+}
 ```
+
+Server rendering supports PNG, SVG, TXT and PDF. Use a server that accepts POST requests for large diagrams. If the extension falls back to GET, large diagrams can exceed the URL length limit.
 
 ## Multiple languages support
 
-Translations are welcome. [lang.nls.json](https://github.com/qjebbs/vscode-plantuml/blob/master/langs/lang.nls.json), [package.nls.json](https://github.com/qjebbs/vscode-plantuml/blob/master/package.nls.json)
+Translations are welcome. [lang.nls.json](https://github.com/sqjian/vscode-plantuml/blob/master/langs/lang.nls.json), [package.nls.json](https://github.com/sqjian/vscode-plantuml/blob/master/package.nls.json)
 
 ![languages demo](images/langs_demo.png)
 
@@ -317,12 +258,10 @@ PlantUMLServer Render Settings:
 
 - `plantuml.server`: PlantUML server to generate UML diagrams on-the-fly.
 
-Local Render Settings:
+Native Render Settings:
 
-- `plantuml.java`: Java executable location.
-- `plantuml.commandArgs`: commandArgs allows you add command arguments to java command, such as `-DPLANTUML_LIMIT_SIZE=8192`.
-- `plantuml.jar`: Alternate plantuml.jar location. Leave it blank to use integrated jar.
-- `plantuml.jarArgs`: jarArgs allows you add arguments to plantuml.jar, such as `-config plantuml.config`.
+- `plantuml.bin` specifies the executable path. Leave it empty to find `plantuml` on `PATH`. Relative paths such as `./tools/plantuml` resolve from the workspace folder.
+- `plantuml.binArgs` supplies additional command-line arguments as an array of strings, one per argument. The default is `[]`.
 - `plantuml.includepaths`: Specifies the include paths besides source folder and the `diagramsRoot`.
 
 Export Settings:
@@ -350,7 +289,7 @@ Other Settings:
 
 Please post and view issues on [GitHub][issues]
 
-[issues]: https://github.com/qjebbs/vscode-plantuml/issues "Post issues"
+[issues]: https://github.com/sqjian/vscode-plantuml/issues "Post issues"
 
 ## Thanks
 
@@ -387,12 +326,12 @@ Use Node.js 24 and the pnpm version pinned in `package.json`. Run
   `pnpm buildsyntax` again after editing the grammar.
 - Press F5 with **Run Extension** or **Launch Tests** to start the watch task
   and debug in a VS Code extension host.
-- `pnpm test` compiles and runs the formatter and macro suites. The first run
+- `pnpm test` compiles and runs the extension tests. The first run
   downloads VS Code unless `VSCODE_EXECUTABLE_PATH` points to a local VS Code
-  executable. On headless Linux, run `xvfb-run -a pnpm test`.
+  executable. On headless Linux, run `xvfb-run -a pnpm test`. Set
+  `PLANTUML_TEST_BIN` to an installed PlantUML executable to enable the Native
+  integration test. The other tests use a stand-in command and a loopback HTTP server.
 - `pnpm package` builds a VSIX in the repository root. CI extracts the VSIX
   and sets `EXTENSION_PATH` to the extracted extension directory for testing.
 
-The repository does not track `plantuml.jar`. To include it for local rendering,
-put it in the repository root before packaging. Otherwise configure
-`plantuml.jar` in VS Code or use a PlantUML server.
+The VSIX contains no PlantUML executable or JAR.

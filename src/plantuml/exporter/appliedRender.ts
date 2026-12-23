@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { IRender } from '../renders/interfaces';
-import { localRender } from '../renders/local';
+import { nativeRender } from '../renders/native';
+import { localize } from '../common';
 import { plantumlServer } from '../renders/plantumlServer';
 import { config, RenderType } from '../config';
 
@@ -10,11 +11,11 @@ import { config, RenderType } from '../config';
  */
 export function appliedRender(uri: vscode.Uri): IRender {
     switch (config.render(uri)) {
-        case RenderType.Local:
-            return localRender;
+        case RenderType.Native:
+            return nativeRender;
         case RenderType.PlantUMLServer:
             return plantumlServer;
         default:
-            return localRender;
+            throw new Error(localize(19, null));
     }
 }

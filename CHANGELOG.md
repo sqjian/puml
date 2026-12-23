@@ -1,6 +1,11 @@
-# VSCode PlantUML Changelog
+# puml Changelog
 
-## 2.18.1
+## puml 2.18.1
+
+- **Breaking change**. Replace `Local` with `Native` in `plantuml.render`. Install a PlantUML executable on PATH or set `plantuml.bin`. Use `plantuml.binArgs` for PlantUML options. The extension no longer launches Java or loads a JAR.
+- Native rendering, keyword completion and PNG source extraction use the same executable. Server preview and export continue to work without it.
+
+## Upstream PlantUML 2.18.1
 
 - Preview works with PlantUML Servers that don't generate image maps, [#579](https://github.com/qjebbs/vscode-plantuml/issues/579)
 

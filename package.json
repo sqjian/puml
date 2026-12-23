@@ -1,22 +1,22 @@
 {
-  "name": "plantuml",
-  "displayName": "PlantUML",
-  "description": "Rich PlantUML support for Visual Studio Code.",
+  "name": "puml",
+  "displayName": "puml",
+  "description": "Preview and export PlantUML diagrams with a local native executable or PlantUML Server.",
   "icon": "images/icon.png",
   "version": "2.18.1",
   "packageManager": "pnpm@11.9.0",
-  "publisher": "jebbs",
+  "publisher": "sqjian",
   "engines": {
     "vscode": "^1.57.0"
   },
   "license": "SEE LICENSE IN LICENSE.txt",
   "bugs": {
-    "url": "https://github.com/qjebbs/vscode-plantuml/issues"
+    "url": "https://github.com/sqjian/vscode-plantuml/issues"
   },
-  "homepage": "https://github.com/qjebbs/vscode-plantuml/blob/master/README.md",
+  "homepage": "https://github.com/sqjian/vscode-plantuml#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/qjebbs/vscode-plantuml.git"
+    "url": "https://github.com/sqjian/vscode-plantuml.git"
   },
   "categories": [
     "Programming Languages",
@@ -218,17 +218,18 @@
           ],
           "description": "%plantuml.configuration.exportFormat%"
         },
-        "plantuml.java": {
-          "type": "string",
-          "scope": "machine-overridable",
-          "default": "java",
-          "description": "%plantuml.configuration.java%"
-        },
-        "plantuml.jar": {
+        "plantuml.bin": {
           "type": "string",
           "scope": "machine-overridable",
           "default": "",
-          "description": "%plantuml.configuration.jar%"
+          "description": "%plantuml.configuration.bin%"
+        },
+        "plantuml.binArgs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "scope": "resource",
+          "default": [],
+          "description": "%plantuml.configuration.binArgs%"
         },
         "plantuml.diagramsRoot": {
           "type": "string",
@@ -321,9 +322,9 @@
         "plantuml.render": {
           "type": "string",
           "scope": "machine-overridable",
-          "default": "",
+          "default": "Native",
           "enum": [
-            "Local",
+            "Native",
             "PlantUMLServer"
           ],
           "description": "%plantuml.configuration.render%"
@@ -339,18 +340,6 @@
           "scope": "resource",
           "default": true,
           "description": "%plantuml.configuration.lintDiagramNoName%"
-        },
-        "plantuml.commandArgs": {
-          "type": "array",
-          "scope": "resource",
-          "default": [],
-          "description": "%plantuml.configuration.commandArgs%"
-        },
-        "plantuml.jarArgs": {
-          "type": "array",
-          "scope": "resource",
-          "default": [],
-          "description": "%plantuml.configuration.jarArgs%"
         }
       }
     },
@@ -373,12 +362,10 @@
       "supported": "limited",
       "description": "%plantuml.untrusted.description%",
       "restrictedConfigurations": [
-        "plantuml.java",
-        "plantuml.jar",
+        "plantuml.bin",
+        "plantuml.binArgs",
         "plantuml.includepaths",
-        "plantuml.server",
-        "plantuml.commandArgs",
-        "plantuml.jarArgs"
+        "plantuml.server"
       ]
     }
   },

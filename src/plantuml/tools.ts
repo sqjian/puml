@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import * as child_process from 'child_process';
 
 import { RenderError } from './renders/interfaces';
 import { Diagram } from './diagram/diagram';
@@ -126,42 +125,6 @@ export function addFileIndex(fileName: string, index: number, count: number): st
         path.dirname(fileName),
         bsName.substr(0, bsName.length - ext.length) + "-page" + (index + 1) + ext,
     );
-}
-
-export function testJava(java: string): boolean {
-    try {
-        let rt = child_process.spawnSync(java, ["-version"]);
-        return rt.status == 0
-    } catch (error) {
-        return false
-    }
-}
-
-let _javaExists: boolean = undefined;
-export function javaCommandExists(): boolean {
-    if (_javaExists) return _javaExists;
-    if (process.platform == 'darwin') {
-        _javaExists = isMacJavaInstalled();
-    } else {
-        let cmd = "which";
-        if (process.platform == 'win32') cmd = "where";
-        try {
-            let rt = child_process.spawnSync(cmd, ["java"]);
-            _javaExists = rt.stdout.toString().trim() !== "";
-        } catch (error) {
-            _javaExists = false
-        }
-    }
-    return _javaExists;
-}
-
-function isMacJavaInstalled(): boolean {
-    try {
-        let rt = child_process.spawnSync("/usr/libexec/java_home");
-        return rt.status == 0
-    } catch (error) {
-        return false
-    }
 }
 
 export function fileToBase64(file: string): string {

@@ -4,7 +4,6 @@ import { RenderTask, } from '../renders/interfaces';
 import { Diagram } from '../diagram/diagram';
 import { localize } from '../common';
 import { appliedRender } from './appliedRender'
-import { ChildProcess } from 'child_process';
 import * as path from 'path';
 import { config } from '../config';
 
@@ -21,10 +20,11 @@ export function exportDiagram(diagram: Diagram, format: string, savePath: string
         bar.show();
         bar.text = localize(7, null, diagram.name + "." + format.split(":")[0]);
     }
-    let renderTask = appliedRender(diagram.parentUri).render(diagram, format, savePath);
+    const renderer = appliedRender(diagram.parentUri);
+    const renderTask = renderer.render(diagram, format, savePath);
     if (!savePath) {
         // when exporting to buffer include map to make links clickable
-        let mapTask = appliedRender(diagram.parentUri).getMapData(diagram, savePath);
+        const mapTask = renderer.getMapData(diagram, savePath);
         // https://github.com/qjebbs/vscode-plantuml/issues/579
         mapTask.promise = mapTask.promise.catch(e => {
             return Promise.resolve([]);
@@ -40,28 +40,14 @@ export function exportDiagram(diagram: Diagram, format: string, savePath: string
         path.dirname(savePath),
         bsName.substr(0, bsName.length - ext.length) + ".cmapx",
     );
-    let mapTask = appliedRender(diagram.parentUri).getMapData(diagram, cmapx);
+    const mapTask = renderer.getMapData(diagram, cmapx);
     return combine(renderTask, mapTask);
 }
 
 function combine(taskA: RenderTask, taskB: RenderTask): RenderTask {
-    let processes: ChildProcess[] = [];
-    processes.push(...taskA.processes, ...taskB.processes);
-    let pms = new Promise((resolve, reject) => {
-        Promise.all([taskA.promise, taskB.promise]).then(
-            results => {
-                let buffs: Buffer[] = [];
-                buffs = buffs.concat(...results);
-                resolve(buffs);
-            },
-            error => {
-                reject(error);
-            }
-        )
-    });
-    return <RenderTask>{
-        processes: processes,
-        promise: pms,
-        canceled: false
-    }
+    return {
+        // Native tasks start each page on demand. Cancel the processes active now.
+        get processes() { return [...taskA.processes, ...taskB.processes]; },
+        promise: Promise.all([taskA.promise, taskB.promise]).then(([images, maps]) => images.concat(maps)),
+    };
 }

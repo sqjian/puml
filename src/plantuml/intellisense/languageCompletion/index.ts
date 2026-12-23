@@ -1,31 +1,36 @@
 import * as vscode from 'vscode';
+import { config, RenderType } from '../../config';
 import { getLanguageWords } from './generating';
 import { getPredefinedLanguageWords } from './predefined';
 
-export var dicLanguageWords = new Set<string>([]);
-let cachedItems: vscode.CompletionItem[] = undefined;
+interface LanguageCompletions {
+    items: vscode.CompletionItem[];
+    names: Set<string>;
+}
 
-// pre-cache before user needs
-LanguageCompletionItems();
+let cache: { key: string, result: Promise<LanguageCompletions> };
 
-export async function LanguageCompletionItems(): Promise<vscode.CompletionItem[]> {
-    if (cachedItems !== undefined) {
-        return Promise.resolve(cachedItems);
+export function languageCompletions(uri: vscode.Uri): Promise<LanguageCompletions> {
+    // Use the requesting document's settings, including when switching workspace folders.
+    const native = config.render(uri) === RenderType.Native;
+    const key = native ? JSON.stringify([config.bin(uri), config.binArgs(uri)]) : 'builtin';
+    if (cache?.key !== key) {
+        cache = { key, result: loadCompletions(uri, native) };
     }
-    // clear dicLanguageWords
-    dicLanguageWords = new Set<string>([]);
-    let words = await getLanguageWords();
-    for (let word of getPredefinedLanguageWords()) {
-        let dup = words.find(w => (w.name == word.name && w.kind == word.kind));
-        if (dup) continue;
-        words.push(word);
-    }
+    return cache.result;
+}
 
-    cachedItems = words.map(word => {
-        dicLanguageWords.add(word.name);
-        let item = new vscode.CompletionItem(word.label, word.kind);
+async function loadCompletions(uri: vscode.Uri, native: boolean): Promise<LanguageCompletions> {
+    const words = native ? await getLanguageWords(uri) : [];
+    for (const word of getPredefinedLanguageWords()) {
+        if (!words.some(w => w.name === word.name && w.kind === word.kind)) words.push(word);
+    }
+    const names = new Set<string>();
+    const items = words.map(word => {
+        names.add(word.name);
+        const item = new vscode.CompletionItem(word.label, word.kind);
         item.insertText = new vscode.SnippetString(word.name);
         return item;
     });
-    return cachedItems;
+    return { names, items };
 }

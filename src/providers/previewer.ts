@@ -129,7 +129,7 @@ class Previewer extends vscode.Disposable {
                 resolve(true);
             });
             
-            if(!process.kill('SIGINT') && process.exitCode != null){
+            if (!process.pid || !process.kill('SIGINT')) {
                 // console.log(`Process ${process.pid} exited with status code ${process.exitCode}`);
                 resolve(true);
             }

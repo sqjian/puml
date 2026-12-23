@@ -1,6 +1,7 @@
 .vscode/**
 .vscode-test/**
 out/test/**
+out/src/plantuml/renders/local.js
 test/**
 src/**
 **/*.map
@@ -14,3 +15,4 @@ scripts/**
 pnpm-lock.yaml
 pnpm-workspace.yaml
 *.vsix
+**/*.jar

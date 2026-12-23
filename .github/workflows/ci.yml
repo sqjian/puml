@@ -20,7 +20,7 @@ jobs:
       - run: pnpm package
       - name: Test the packaged extension
         run: |
-          unzip -q plantuml-*.vsix -d "$RUNNER_TEMP/vsix"
+          unzip -q puml-*.vsix -d "$RUNNER_TEMP/vsix"
           export EXTENSION_PATH="$RUNNER_TEMP/vsix/extension"
           test -s "$EXTENSION_PATH/syntaxes/plantuml.tmLanguage"
           xvfb-run -a pnpm test

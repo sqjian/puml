@@ -4,7 +4,6 @@
 import * as vscode from 'vscode';
 import * as nls from "vscode-nls";
 
-import { config } from './plantuml/config';
 import { previewer } from './providers/previewer';
 import { Symbol } from "./providers/symboler";
 import { Completion } from "./providers/completion";
@@ -28,7 +27,7 @@ import { Diagnoser } from './providers/diagnoser';
 export function activate(context: vscode.ExtensionContext) {
     contextManager.set(context);
     try {
-        const ext = vscode.extensions.getExtension("jebbs.plantuml");
+        const ext = context.extension;
         const version = ext.packageJSON.version;
         notifyOnNewVersion(context, version);
 
@@ -45,7 +44,6 @@ export function activate(context: vscode.ExtensionContext) {
             new Signature(),
             new Diagnoser(ext),
             previewer,
-            config,
             outputPanel,
             bar,
         );
