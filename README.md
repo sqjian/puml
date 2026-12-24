@@ -4,7 +4,7 @@ Preview and export PlantUML diagrams in VS Code with a local native executable o
 
 [![Build Status](https://github.com/sqjian/puml/actions/workflows/ci.yml/badge.svg)](https://github.com/sqjian/puml/actions/workflows/ci.yml)
 
-`puml` is an independent fork of [PlantUML by jebbs](https://github.com/qjebbs/vscode-plantuml) under the [MIT license](LICENSE.txt). Both extensions provide PlantUML language features, Markdown integration and an Alt+D shortcut. Enable one at a time if these overlap.
+`puml` is available under the [MIT license](LICENSE.txt). If another PlantUML extension also provides language features, Markdown integration or the Alt+D shortcut, enable only one extension at a time to avoid conflicts.
 
 ## Upgrading to 3.0
 
@@ -277,16 +277,6 @@ Please post and view issues on [GitHub][issues]
 - German: [Fabian F.](https://github.com/fur6y)
 - French: [Zepmanbc](https://github.com/Zepmanbc), [FlorianKempenich](https://github.com/FlorianKempenich)
 - Danish: [Mikkel O. Laursen](https://github.com/mikkel-ol)
-
-## Donators
-
-Thanks for your encouragements!
-
-> Claus Appel, 三島木​一磨, 富吉​佑季, 黒田悦成, Jared Birdsall, Suleyman Cabir Ciplak, Malcolm Learner, Сысоев Максим, Gokan Kenichi, anb0s, Lawrence Yarian, Ahmad Ragab, 山田​暁通
-
------------------------------------------------------------------------------------------------------------
-
-**Enjoy!**
 
 ## Development
 

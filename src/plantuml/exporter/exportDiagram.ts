@@ -10,7 +10,7 @@ export function exportDiagram(diagram: Diagram, format: string, savePath = '',
     if (!savePath) {
         // when exporting to buffer include map to make links clickable
         const mapTask = renderer.getMapData(diagram, savePath, source);
-        // https://github.com/qjebbs/vscode-plantuml/issues/579
+        // Keep the preview usable when the server cannot generate an image map.
         mapTask.promise = mapTask.promise.catch(() => []);
         return combine(renderTask, mapTask);
     }
