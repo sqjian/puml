@@ -66,5 +66,7 @@
   "Cerrar",
   "Asigne a {0} una lista de cadenas.",
   "Asigne a {0} un entero positivo.",
-  "Asigne a {0} una cadena de texto."
+  "Asigne a {0} una cadena de texto.",
+  "Exportación completada. {0} correctos, {1} omitidos, {2} fallidos.",
+  "Conflicto en la ruta de salida: {0}"
 ]

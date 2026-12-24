@@ -66,5 +66,7 @@
 	"Fermer",
 	"Définissez {0} sur un tableau de chaînes.",
 	"Définissez {0} sur un entier positif.",
-	"Définissez {0} sur une chaîne de caractères."
+	"Définissez {0} sur une chaîne de caractères.",
+	"Export terminé. {0} réussites, {1} éléments ignorés, {2} échecs.",
+	"Conflit de chemin de sortie : {0}"
 ]

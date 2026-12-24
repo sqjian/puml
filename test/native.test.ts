@@ -8,7 +8,8 @@ import * as vscode from 'vscode';
 import { config } from '../src/plantuml/config';
 import { Diagram } from '../src/plantuml/diagram/diagram';
 import { appliedRender } from '../src/plantuml/exporter/appliedRender';
-import { exportDiagrams } from '../src/plantuml/exporter/exportDiagrams';
+import { executeExports } from '../src/plantuml/exporter/execute';
+import { formatReport } from '../src/plantuml/exporter/report';
 import { exportDiagram } from '../src/plantuml/exporter/exportDiagram';
 import { languageCompletions } from '../src/plantuml/intellisense/languageCompletion';
 import { RenderError } from '../src/plantuml/renders/interfaces';
@@ -86,7 +87,7 @@ suite('PlantUML renderers', () => {
     test('passes arguments verbatim and keeps pages and maps in order', async () => {
         diagram.content = '@startuml\nA -> B: 你好\nnewpage\nB -> A: hi\n@enduml';
         settings.includePaths = ['styles'];
-        const task = exportDiagram(diagram, 'svg', '', undefined);
+        const task = exportDiagram(diagram, 'svg');
         const results = (await task.promise).map(buffer => JSON.parse(buffer.toString()));
         assert.strictEqual(results.length, 4);
         results.forEach(({ args, input }, index) => {
@@ -124,7 +125,7 @@ suite('PlantUML renderers', () => {
 
     test('cancels in-flight pages without spawning later pages', async () => {
         diagram.content = '@startuml\nA -> B\nnewpage\nB -> A\n@enduml';
-        const task = exportDiagram(diagram, 'svg', '', undefined);
+        const task = exportDiagram(diagram, 'svg');
         assert.strictEqual(task.processes.length, 2);
         const closed = task.processes.map(child => new Promise(resolve => {
             child.once('close', resolve);
@@ -137,7 +138,7 @@ suite('PlantUML renderers', () => {
 
     test('reports a missing executable and keeps built-in completion available', async () => {
         settings['native.executable'] = path.join(dir, 'missing plantuml');
-        const task = exportDiagram(diagram, 'svg', '', undefined);
+        const task = exportDiagram(diagram, 'svg');
         assert.deepStrictEqual(task.processes, []);
         await assert.rejects(task.promise, (err: RenderError) => /puml\.native\.executable/.test(err.error) && err.error.includes(settings['native.executable']));
         assert.ok((await languageCompletions(diagram.parentUri)).names.has('actor'));
@@ -147,7 +148,7 @@ suite('PlantUML renderers', () => {
         settings['native.args'].push('--fail');
         const file = path.join(dir, 'existing.svg');
         fs.writeFileSync(file, 'original');
-        await assert.rejects(exportDiagram(diagram, 'svg', file, undefined).promise,
+        await assert.rejects(exportDiagram(diagram, 'svg', file).promise,
             (err: RenderError) => err.error.includes('42') && err.out.toString().includes('error diagram'));
         assert.strictEqual(fs.readFileSync(file, 'utf8'), 'original');
     });
@@ -175,7 +176,9 @@ suite('PlantUML renderers', () => {
     test('rejects invalid concurrency before starting a native export', async () => {
         for (const value of [1.5, 0, -3, '2', null]) {
             settings['native.concurrency'] = value;
-            await assert.rejects(exportDiagrams([diagram], 'svg', undefined), /puml\.native\.concurrency/);
+            const [result] = await executeExports([{ uri: diagram.parentUri, diagrams: [diagram], format: 'svg' }]);
+            assert.strictEqual(result.status, 'failed');
+            assert.match(result.errors.join(), /puml\.native\.concurrency/);
         }
         assert.deepStrictEqual(fs.readdirSync(dir), []);
     });
@@ -190,8 +193,50 @@ suite('PlantUML renderers', () => {
             item.dir = dir;
             return item;
         });
-        const results = await exportDiagrams(diagrams, 'svg', undefined);
-        assert.deepStrictEqual(results.map(([file]) => path.basename(file.toString())), ['First.svg', 'Second.svg', 'Third.svg']);
+        const results = await executeExports([{ uri: diagram.parentUri, diagrams, format: 'svg' }]);
+        assert.deepStrictEqual(results.map(result => path.basename(result.files[0])), ['First.svg', 'Second.svg', 'Third.svg']);
+    });
+
+    function input(file: string, content: string, format = 'svg') {
+        const uri = vscode.Uri.file(path.join(dir, file));
+        fs.writeFileSync(uri.fsPath, content);
+        return { uri, format };
+    }
+
+    test('skips every participant of a page collision and keeps unrelated successes and failures', async () => {
+        settings['export.subfolder'] = false;
+        const existing = path.join(dir, 'Order-page1.svg');
+        fs.writeFileSync(existing, 'untouched');
+        fs.mkdirSync(path.join(dir, 'Blocked.svg'));
+        const results = await executeExports([
+            input('one.puml', '@startuml Order\nnewpage\n@enduml\n@startuml Good\nA -> B\n@enduml'),
+            input('two.puml', '@startuml Order-page1\n@enduml\n@startuml Blocked\n@enduml'),
+            { uri: vscode.Uri.file(path.join(dir, 'missing.puml')), format: 'svg' },
+            input('three.puml', '@startuml **Order-page1**\n@enduml'),
+        ]);
+        assert.deepStrictEqual(results.map(r => r.status), ['skipped', 'success', 'skipped', 'failed', 'failed', 'skipped']);
+        assert.strictEqual(fs.readFileSync(existing, 'utf8'), 'untouched');
+        assert.ok(!fs.existsSync(path.join(dir, 'Order-page2.svg')));
+        assert.ok(fs.existsSync(path.join(dir, 'Good.svg')));
+        const report = formatReport(results, 100);
+        for (const text of ['one.puml:1', 'two.puml:1', 'three.puml:1', existing, 'Good.svg', 'Blocked', 'missing.puml']) {
+            assert.ok(report.includes(text), report);
+        }
+    });
+
+    test('protects input text files and checks optional maps across different image formats', async () => {
+        settings['export.subfolder'] = false;
+        settings['export.mapFile'] = true;
+        const source = '@startuml source\n@enduml';
+        const results = await executeExports([
+            input('source.txt', source, 'txt'),
+            input('a.puml', '@startuml Shared\n@enduml'),
+            input('b.puml', '@startuml Shared\n@enduml', 'png'),
+        ]);
+        assert.deepStrictEqual(results.map(r => r.status), ['skipped', 'skipped', 'skipped']);
+        assert.match(results[1].errors.join(), /Shared\.cmapx/);
+        assert.strictEqual(fs.readFileSync(path.join(dir, 'source.txt'), 'utf8'), source);
+        assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['a.puml', 'b.puml', 'source.txt']);
     });
 
     test('aborts both server requests and can render again without a GET retry', async () => {
@@ -212,12 +257,12 @@ suite('PlantUML renderers', () => {
             const address = server.address();
             assert.ok(typeof address === 'object' && address);
             settings['server.url'] = 'http://127.0.0.1:' + address.port;
-            const task = exportDiagram(diagram, 'svg', '', undefined);
+            const task = exportDiagram(diagram, 'svg');
             await received;
             task.cancel();
             await assert.rejects(task.promise);
             await Promise.all(closed);
-            const pages = await exportDiagram(diagram, 'svg', '', undefined).promise;
+            const pages = await exportDiagram(diagram, 'svg').promise;
             assert.strictEqual(pages.length, 2);
             assert.deepStrictEqual(requests, Array(4).fill('POST'));
         } finally {
@@ -238,10 +283,10 @@ suite('PlantUML renderers', () => {
             const address = server.address();
             assert.ok(typeof address === 'object' && address);
             settings['server.url'] = 'http://127.0.0.1:' + address.port;
-            const preview = await exportDiagram(diagram, 'svg', '', undefined).promise;
+            const preview = await exportDiagram(diagram, 'svg').promise;
             assert.deepStrictEqual(preview.map(buf => buf.toString()), ['<svg/>', '<map/>']);
             const file = path.join(dir, 'server.svg');
-            await exportDiagram(diagram, 'svg', file, undefined).promise;
+            await exportDiagram(diagram, 'svg', file).promise;
             assert.strictEqual(fs.readFileSync(file, 'utf8'), '<svg/>');
             assert.ok((await languageCompletions(diagram.parentUri)).names.has('actor'));
             assert.strictEqual(nativeReads, 0);
@@ -266,11 +311,11 @@ suite('PlantUML renderers', () => {
             assert.ok(typeof address === 'object' && address);
             settings['server.url'] = 'http://127.0.0.1:' + address.port + '/plantuml';
             const file = path.join(dir, 'diagram.svg');
-            await assert.rejects(exportDiagram(diagram, 'svg', file, undefined).promise);
+            await assert.rejects(exportDiagram(diagram, 'svg', file).promise);
             assert.deepStrictEqual(methods, ['POST']);
             assert.ok(!fs.existsSync(file));
             status = 405;
-            await exportDiagram(diagram, 'svg', file, undefined).promise;
+            await exportDiagram(diagram, 'svg', file).promise;
             assert.deepStrictEqual(methods, ['POST', 'POST', 'GET']);
             assert.strictEqual(fs.readFileSync(file, 'utf8'), '<svg/>');
         } finally {
@@ -284,11 +329,11 @@ suite('PlantUML renderers', () => {
             settings['native.args'] = [];
             fs.writeFileSync(path.join(dir, 'title.iuml'), 'title IncludedTitle');
             diagram.content = '@startuml\n!include title.iuml\nA -> B: [[https://example.org/ Hello]]\nnewpage\nB -> A: Bye\n@enduml';
-            const [first, second, map] = await exportDiagram(diagram, 'svg', '', undefined).promise;
+            const [first, second, map] = await exportDiagram(diagram, 'svg').promise;
             assert.match(first.toString(), /IncludedTitle/);
             assert.match(second.toString(), /Bye/);
             assert.match(map.toString(), /https:\/\/example.org/);
-            const [png] = await exportDiagram(diagram, 'png', path.join(dir, 'diagram.png'), undefined).promise;
+            const [png] = await exportDiagram(diagram, 'png', path.join(dir, 'diagram.png')).promise;
             assert.strictEqual(png.toString(), path.join(dir, 'diagram-page1.png'));
             const source = await extractImageSource(vscode.Uri.file(png.toString()));
             assert.match(source, /A -> B/);

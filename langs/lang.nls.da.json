@@ -66,5 +66,7 @@
 	"Luk",
 	"Angiv en liste over strenge i {0}.",
 	"Angiv et positivt heltal i {0}.",
-	"Angiv en tekststreng i {0}."
+	"Angiv en tekststreng i {0}.",
+	"Eksport afsluttet. {0} gennemført, {1} sprunget over, {2} mislykket.",
+	"Konflikt i outputsti: {0}"
 ]

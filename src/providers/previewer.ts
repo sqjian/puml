@@ -6,7 +6,7 @@ import { canRender } from '../plantuml/access';
 import { config } from '../plantuml/config';
 import { commandIds, localize } from '../plantuml/common';
 import { parseError, calculateExportPath, addFileIndex, showMessagePanel } from '../plantuml/tools';
-import { exportToBuffer } from '../plantuml/exporter/exportToBuffer';
+import { exportDiagram } from '../plantuml/exporter/exportDiagram';
 import { Preview, UI } from '../ui/ui';
 
 export function previewImage(buffer: Buffer): string | undefined {
@@ -44,7 +44,7 @@ export class Previewer implements vscode.Disposable {
         };
         try {
             if (changed || reveal) this.ui.show({ ...view, processing: true }, reveal);
-            const task = this.task = exportToBuffer(diagram, 'svg');
+            const task = this.task = exportDiagram(diagram, 'svg');
             if (changed && diagram.parentUri.scheme === 'file') void this.showCached(diagram, view, task);
             try {
                 const result = await task.promise;

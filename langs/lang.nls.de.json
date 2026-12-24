@@ -66,5 +66,7 @@
 	"Schließen",
 	"Geben Sie für {0} ein Array von Zeichenfolgen an.",
 	"Geben Sie für {0} eine positive ganze Zahl an.",
-	"Geben Sie für {0} eine Zeichenfolge an."
+	"Geben Sie für {0} eine Zeichenfolge an.",
+	"Export abgeschlossen. {0} erfolgreich, {1} übersprungen, {2} fehlgeschlagen.",
+	"Konflikt beim Ausgabepfad: {0}"
 ]

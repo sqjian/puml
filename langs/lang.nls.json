@@ -66,5 +66,7 @@
 	"Close",
 	"Set {0} to an array of strings.",
 	"Set {0} to a positive integer.",
-	"Set {0} to a string."
+	"Set {0} to a string.",
+	"Export complete. {0} succeeded, {1} skipped, {2} failed.",
+	"Output path conflict: {0}"
 ]

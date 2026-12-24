@@ -53,20 +53,6 @@ export function showMessagePanel(message: any) {
     outputPanel.show();
 }
 
-export class StopWatch {
-    public startTime: Date
-    public endTime: Date
-    start() {
-        this.startTime = new Date();
-    }
-    stop(): number {
-        this.endTime = new Date();
-        return this.runTime();
-    }
-    runTime(): number {
-        return this.endTime.getTime() - this.startTime.getTime();
-    }
-}
 export function calculateExportPath(diagram: Diagram, format: string): string {
     // return "" if not saved.
     if (!path.isAbsolute(diagram.dir)) return "";

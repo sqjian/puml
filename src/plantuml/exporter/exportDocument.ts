@@ -6,13 +6,10 @@ import { appliedRender } from './appliedRender'
 import { Diagram } from '../diagram/diagram';
 import { currentDiagram, diagramsOf } from '../diagram';
 import { config } from '../config';
-import { localize, bar } from '../common';
-import { showMessagePanel, StopWatch } from '../tools';
-import { exportDiagrams } from './exportDiagrams';
+import { localize } from '../common';
+import { runExport } from './report';
 
 export async function exportDocument(all: boolean) {
-    let stopWatch = new StopWatch();
-    stopWatch.start();
     let editor = vscode.window.activeTextEditor;
     if (!editor) {
         vscode.window.showInformationMessage(localize(0));
@@ -43,18 +40,5 @@ export async function exportDocument(all: boolean) {
         diagrams.push(dg);
         editor.selections = [new vscode.Selection(dg.start, dg.end)];
     }
-    try {
-        const results = await exportDiagrams(diagrams, format, bar);
-        stopWatch.stop();
-        if (!results.length) return;
-        const viewReport = localize(26);
-        void vscode.window.showInformationMessage(localize(4), viewReport).then(btn => {
-            if (btn !== viewReport) return;
-            const files = results.flat().filter(file => file.length);
-            showMessagePanel([localize(27, diagrams.length, files.length, stopWatch.runTime() / 1000),
-                ...files].join('\n'));
-        });
-    } finally {
-        bar.hide();
-    }
+    await runExport([{ uri: editor.document.uri, format, diagrams }]);
 }
