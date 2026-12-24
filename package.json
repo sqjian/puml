@@ -440,6 +440,7 @@
     "compile": "pnpm buildsyntax && node scripts/build-l10n.js && tsc -p ./",
     "watch": "pnpm buildsyntax && node scripts/build-l10n.js && tsc --watch --preserveWatchOutput -p ./",
     "test": "pnpm compile && node scripts/test.js",
+    "benchmark": "pnpm compile && node scripts/test.js --benchmark",
     "package": "pnpm compile && node scripts/package.js",
     "buildsyntax": "node ./scripts/build-syntax.js"
   },

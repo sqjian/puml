@@ -2,6 +2,8 @@
 
 ## puml 3.0.0
 
+- Improved completion on partially typed macros, indexed diagram boundaries per document version and reused include parsing and URL encoding within a render.
+- Export commands now skip all diagrams with conflicting output paths, including pages and image maps. The report lists successful, skipped and failed items in input order.
 - Removed the deprecated document formatter. If you selected `sqjian.puml` as your default formatter, clear that setting or choose another provider.
 - **Breaking change.** Settings and commands now use `puml.*`. Update user, workspace and folder settings, keybindings and command integrations using the [2.x migration guide](MIGRATION.md). The extension ignores old keys and leaves your files untouched.
 - Grouped settings under `native`, `server`, `export`, `preview`, `url` and `diagnostics`. Use `native` or `server` for rendering and `markdown` or `plain` for URL output. Plain output contains one URL per line. The URL format setting now includes PDF.

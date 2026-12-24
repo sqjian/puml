@@ -86,6 +86,17 @@ async function checkMigration() {
     await vscode.commands.executeCommand('puml.urlDocument');
     await waitFor(() => output()?.split(/\r?\n/).length === 2, 'expected two plain URLs');
     assert.strictEqual(output().split(/\r?\n/)[1], current);
+
+    // Exercise real command registration, duplicate selections and cross-file conflicts in the VSIX.
+    const first = vscode.Uri.joinPath(disabled, 'first.puml');
+    const second = vscode.Uri.joinPath(disabled, 'second.puml');
+    fs.writeFileSync(first.fsPath, '@startuml Order\nA -> B\nnewpage\nB -> A\n@enduml');
+    fs.writeFileSync(second.fsPath, '@startuml Order-page1\nA -> B\n@enduml\n@startuml Keep\nB -> C\n@enduml');
+    const existing = path.join(disabled.fsPath, 'images', 'Order-page1.svg');
+    fs.writeFileSync(existing, 'previous export');
+    await vscode.commands.executeCommand('puml.exportWorkspace', first, [first, second, second]);
+    assert.deepStrictEqual(images('disabled'), ['Keep.svg', 'Order-page1.svg', 'long.svg']);
+    assert.strictEqual(fs.readFileSync(existing, 'utf8'), 'previous export');
 }
 
 export async function run() {

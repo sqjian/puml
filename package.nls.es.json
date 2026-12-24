@@ -9,7 +9,7 @@
   "puml.configuration.configTitle": "puml",
   "puml.configuration.render": "Elija native para la vista previa y la exportación locales o server para usar el servidor de puml.server.url.",
   "puml.configuration.server.url": "URL del servidor PlantUML. La vista previa de Markdown envía los diagramas y los archivos incluidos al servidor incluso si puml.render es native. Use solo servidores de confianza.",
-	"puml.configuration.server.concurrency": "Número máximo de solicitudes simultáneas por dirección del servidor.",
+  "puml.configuration.server.concurrency": "Número máximo de solicitudes simultáneas por dirección del servidor.",
   "puml.configuration.diagramsRoot": "Directorio de origen de los diagramas, relativo a la carpeta del espacio de trabajo.",
   "puml.configuration.includePaths": "Rutas de búsqueda adicionales para archivos incluidos, absolutas o relativas a la carpeta del espacio de trabajo.",
   "puml.configuration.native.executable": "Ruta del ejecutable de PlantUML. Déjela vacía para buscar plantuml en PATH.",

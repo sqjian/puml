@@ -19,7 +19,7 @@
 	"puml.configuration.export.fileExtensions": "导出文件夹时扫描的文件后缀，例如 [\".puml\", \".java\"]。使用 [] 跳过目录扫描，使用 [\".*\"] 匹配 **/*.*。仍可导出手动选中的文件。",
 	"puml.configuration.export.subfolder": "为每个源文件创建同名的导出子目录。",
 	"puml.configuration.export.includeFolderHierarchy": "在导出目录中保留源文件的目录层级。",
-	"puml.configuration.native.concurrency": "使用本地可执行文件时允许并发导出的最大图表数。",
+	"puml.configuration.native.concurrency": "每个工作区文件夹允许同时导出的本地图表数，跨文件和导出命令共享。",
 	"puml.configuration.export.mapFile": "导出标记图表可点击区域的图像映射文件 (.cmapx)。",
 	"puml.configuration.preview.autoUpdate": "编辑或切换图表时自动刷新预览。",
 	"puml.configuration.preview.snapIndicators": "预览吸附到边缘时显示提示。",

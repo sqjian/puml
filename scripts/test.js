@@ -49,7 +49,9 @@ async function main() {
     const version = process.env.VSCODE_VERSION || 'stable';
     const vscodeExecutablePath = process.env.VSCODE_EXECUTABLE_PATH || await downloadAndUnzipVSCode({ version });
     const extensionDevelopmentPath = path.resolve(process.env.EXTENSION_PATH || path.join(__dirname, '..'));
-    const cases = process.env.PUML_TEST_CASE ? [process.env.PUML_TEST_CASE] : process.argv.includes('--smoke') ? ['language', 'command', 'markdown', 'restricted', 'migration'] : ['suite'];
+    const cases = process.env.PUML_TEST_CASE ? [process.env.PUML_TEST_CASE]
+        : process.argv.includes('--smoke') ? ['language', 'command', 'markdown', 'restricted', 'migration']
+        : process.argv.includes('--benchmark') ? ['benchmark'] : ['suite'];
     for (const scenario of cases) {
         // An empty profile and workspace make activation independent of earlier tests.
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'puml-vscode-'));
@@ -75,6 +77,12 @@ async function main() {
             'workbench.startupEditor': 'none',
             'chat.disableAIFeatures': true,
             'security.workspace.trust.startupPrompt': 'never',
+            ...(scenario === 'benchmark' && {
+                'puml.render': 'server',
+                'puml.server.url': 'http://127.0.0.1:5000',
+                'puml.native.executable': process.env.PLANTUML_TEST_BIN || process.execPath,
+                'puml.native.args': process.env.PLANTUML_TEST_BIN ? [] : [executable],
+            }),
             ...(scenario === 'suite' && {
                 'puml.native.executable': process.execPath,
                 'puml.native.args': [executable, '--preview'],
@@ -101,7 +109,8 @@ async function main() {
         try {
             await runTests({
                 vscodeExecutablePath, extensionDevelopmentPath,
-                extensionTestsPath: path.resolve(__dirname, '../out/test', scenario === 'suite' ? 'index' : 'smoke'),
+                extensionTestsPath: path.resolve(__dirname, '../out/test',
+                    scenario === 'suite' ? 'index' : scenario === 'benchmark' ? 'performance' : 'smoke'),
                 extensionTestsEnv: { PUML_SCENARIO: scenario, PUML_TEST_MARKER: path.join(dir, 'invoked'), EXTENSION_PATH: extensionDevelopmentPath },
                 enableWorkspaceTrust: scenario === 'restricted',
                 launchArgs: ['--disable-extensions', '--user-data-dir=' + profile,

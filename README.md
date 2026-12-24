@@ -121,7 +121,7 @@ Multi-Page View:
 
 ## Export Demos
 
-Export diagram:
+Before rendering, each export command checks all output paths, including numbered pages and optional `.cmapx` files. When paths overlap, it skips every diagram involved and continues with the others. The same check protects the batch’s source files. Existing outputs with a single writer are replaced. Choose **View Report** to find each source, target path or error.
 
 ![export demo](images/export_demo.gif)
 
@@ -176,7 +176,6 @@ Press `Ctrl+Shift+O` to list all diagrams in the file. You can name the diagram 
 | Feature | `native` | `server` |
 | --- | --- | --- |
 | Diagram preview and export | Local executable | HTTP requests to `puml.server.url` |
-| `puml.server.concurrency` | `8` | Maximum active HTTP requests per server address across previews and exports. Set this in user settings. |
 | Completion | Executable keywords plus built-in words, with built-in words available if the command fails | Built-in words |
 | Extract source from PNG | Local executable | Local executable, only when requested |
 
@@ -194,6 +193,8 @@ Use a server you trust with your diagrams and included files. To test with a loc
   "puml.render": "server"
 }
 ```
+
+Within one extension host, previews and exports share a request limit for each server base URL. The extension normalizes host names, default ports and trailing slashes. Different base paths have separate limits. A queued preview goes ahead of queued exports. This limit also covers image maps and GET retries. Markdown images loaded by the browser are outside this queue.
 
 Server rendering supports PNG, SVG, TXT and PDF. Use a server that accepts POST requests for large diagrams. If the extension falls back to GET, large diagrams can exceed the URL length limit.
 
@@ -235,16 +236,17 @@ Search for `@ext:sqjian.puml` in Settings. Paths and export options can vary by 
 | --- | --- | --- |
 | `puml.render` | `"native"` | Use `native` or `server` for editor preview and export. |
 | `puml.server.url` | `""` | HTTP or HTTPS base URL for server rendering, Markdown preview and URL generation. |
+| `puml.server.concurrency` | `8` | Maximum active HTTP requests per server address across previews and exports. Set this in user settings. |
 | `puml.diagramsRoot` | `""` | Source directory relative to the workspace folder. |
 | `puml.includePaths` | `[]` | Additional include directories in search order. |
 | `puml.native.executable` | `""` | Executable name or path. A blank value searches `PATH`. |
 | `puml.native.args` | `[]` | Additional arguments, one string per argument. |
+| `puml.native.concurrency` | `3` | Maximum simultaneous native diagram exports per workspace folder across files and commands. Use a positive integer. |
 | `puml.export.format` | `""` | Choose a format at export time or set a supported format such as `svg`. |
 | `puml.export.outDir` | `"out"` | Output directory relative to the workspace folder. |
 | `puml.export.fileExtensions` | `[".puml", ".plantuml", ".pu", ".wsd", ".iuml"]` | File extensions to scan during folder exports. |
 | `puml.export.subfolder` | `true` | Create a directory named after each source file. |
 | `puml.export.includeFolderHierarchy` | `true` | Preserve the source directory hierarchy. |
-| `puml.native.concurrency` | `3` | Maximum simultaneous native diagram exports per workspace folder across files and commands. Use a positive integer. |
 | `puml.export.mapFile` | `false` | Export a clickable image map (`.cmapx`). |
 | `puml.preview.autoUpdate` | `true` | Refresh when the diagram changes. |
 | `puml.preview.snapIndicators` | `false` | Show edge indicators when snapping. |
@@ -302,6 +304,7 @@ Use Node.js 24.5 or later and the pnpm version pinned in `package.json`. Run
   `PLANTUML_TEST_BIN` to an installed PlantUML executable to enable the Native
   integration test. The other tests use a stand-in command and a loopback HTTP server.
 - `node scripts/test.js --smoke` checks activation, Markdown highlighting, workspace trust and multi-root migration in isolated VS Code profiles after compilation. Use this entry point for VS Code 1.74.0. The full Mocha suite targets stable VS Code.
+- `pnpm benchmark` measures completion, diagnostics, multi-page URLs and nine single-diagram exports in an isolated workspace. Set `PLANTUML_TEST_BIN` for real native timings. The default stand-in measures process and file overhead only. Compare medians on the same machine and VS Code version.
 - `pnpm package` builds a VSIX in the repository root. CI extracts the same VSIX
   and sets `EXTENSION_PATH` to the extracted extension directory for testing.
 

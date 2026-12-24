@@ -30,20 +30,24 @@ export class Diagnoser implements vscode.Disposable {
 
     private diagnose(document: vscode.TextDocument) {
         if (document.languageId !== languageId) return;
-        const diagnostics: vscode.Diagnostic[] = [];
-        const names = new Set<string>();
-        const warnOnUnnamed = config.diagnostics.warnOnUnnamedDiagram(document.uri);
-        for (const diagram of diagramsOf(document)) {
-            const range = document.lineAt(diagram.start.line).range;
-            if (warnOnUnnamed && !diagram.nameRaw) {
-                diagnostics.push(new vscode.Diagnostic(range, localize(30), vscode.DiagnosticSeverity.Warning));
-            }
-            if (names.has(diagram.name)) {
-                diagnostics.push(new vscode.Diagnostic(range, localize(31, diagram.name), vscode.DiagnosticSeverity.Error));
-            }
-            names.add(diagram.name);
-        }
-        for (const diagnostic of diagnostics) diagnostic.source = extensionName;
-        this.collection.set(document.uri, diagnostics);
+        this.collection.set(document.uri, diagnosticsOf(document));
     }
+}
+
+export function diagnosticsOf(document: vscode.TextDocument): vscode.Diagnostic[] {
+    const diagnostics: vscode.Diagnostic[] = [];
+    const names = new Set<string>();
+    const warnOnUnnamed = config.diagnostics.warnOnUnnamedDiagram(document.uri);
+    for (const diagram of diagramsOf(document)) {
+        const range = document.lineAt(diagram.start.line).range;
+        if (warnOnUnnamed && !diagram.nameRaw) {
+            diagnostics.push(new vscode.Diagnostic(range, localize(30), vscode.DiagnosticSeverity.Warning));
+        }
+        if (names.has(diagram.name)) {
+            diagnostics.push(new vscode.Diagnostic(range, localize(31, diagram.name), vscode.DiagnosticSeverity.Error));
+        }
+        names.add(diagram.name);
+    }
+    for (const diagnostic of diagnostics) diagnostic.source = extensionName;
+    return diagnostics;
 }
