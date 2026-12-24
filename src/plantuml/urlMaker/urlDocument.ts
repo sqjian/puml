@@ -16,7 +16,7 @@ export async function makeDocumentUrl(all: boolean) {
     }
 
     if (!canRender(editor.document.uri)) return;
-    if (!webLink(config.server(editor.document.uri))) {
+    if (!webLink(config.server.url(editor.document.uri))) {
         void vscode.window.showWarningMessage(localize(53));
         return;
     }

@@ -239,11 +239,18 @@
           ],
           "description": "%puml.configuration.render%"
         },
-        "puml.server": {
+        "puml.server.url": {
           "type": "string",
           "scope": "machine-overridable",
           "default": "",
-          "description": "%puml.configuration.server%"
+          "description": "%puml.configuration.server.url%"
+        },
+        "puml.server.concurrency": {
+          "type": "integer",
+          "scope": "application",
+          "default": 8,
+          "description": "%puml.configuration.server.concurrency%",
+          "minimum": 1
         },
         "puml.diagramsRoot": {
           "type": "string",
@@ -274,6 +281,13 @@
           "scope": "resource",
           "default": [],
           "description": "%puml.configuration.native.args%"
+        },
+        "puml.native.concurrency": {
+          "type": "integer",
+          "scope": "machine-overridable",
+          "default": 3,
+          "description": "%puml.configuration.native.concurrency%",
+          "minimum": 1
         },
         "puml.export.format": {
           "type": "string",
@@ -339,13 +353,6 @@
           "scope": "resource",
           "default": true,
           "description": "%puml.configuration.export.includeFolderHierarchy%"
-        },
-        "puml.export.concurrency": {
-          "type": "integer",
-          "scope": "machine-overridable",
-          "default": 3,
-          "description": "%puml.configuration.export.concurrency%",
-          "minimum": 1
         },
         "puml.export.mapFile": {
           "type": "boolean",
@@ -418,7 +425,7 @@
         "puml.native.executable",
         "puml.native.args",
         "puml.includePaths",
-        "puml.server"
+        "puml.server.url"
       ]
     },
     "virtualWorkspaces": {

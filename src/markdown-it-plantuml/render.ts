@@ -11,7 +11,7 @@ export function renderHtml(content: string, escape: (text: string) => string, re
     const source = (text: string) => '\n<pre><code>' + escape(text) + '</code></pre>';
     if (!canRender(resource)) return source(content);
     // Building a URL expands local includes. Do this only for a usable server.
-    if (!webLink(config.server(resource))) return source('⚠️ ' + localize(53) + '\n\n' + content);
+    if (!webLink(config.server.url(resource))) return source('⚠️ ' + localize(53) + '\n\n' + content);
 
     const diagram = new Diagram(content);
     diagram.parentUri = resource;

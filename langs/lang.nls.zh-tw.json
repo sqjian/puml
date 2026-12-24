@@ -52,7 +52,7 @@
 	"Mouse scroll",
 	"Snap to border",
 	"Scroll to most bottom/right/top/left, preview will snap to that border",
-	"請將 puml.server 設為 PlantUML 伺服器的 HTTP 或 HTTPS 網址。",
+	"請將 puml.server.url 設為 PlantUML 伺服器的 HTTP 或 HTTPS 網址。",
 	"PlantUML 未產生 {0} 格式的輸出。",
 	"正在復制...",
 	"複製到剪貼板",
@@ -65,6 +65,6 @@
 	"下一頁",
 	"關閉",
 	"請將 {0} 設為字串陣列。",
-	"請將 puml.export.concurrency 設為正整數。",
+	"請將 {0} 設為正整數。",
 	"請將 {0} 設為字串。"
 ]

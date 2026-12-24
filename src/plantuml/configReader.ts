@@ -15,6 +15,12 @@ export abstract class ConfigReader {
         throw new ConfigurationError(localize(19, extensionName + '.' + key, choices.map(v => JSON.stringify(v)).join(', ')));
     }
 
+    protected positiveInteger(key: string, resource?: vscode.Uri): number {
+        const value = this.read<number>(key, resource);
+        if (Number.isInteger(value) && value > 0) return value;
+        throw new ConfigurationError(localize(66, extensionName + '.' + key));
+    }
+
     protected strings(key: string, resource?: vscode.Uri): string[] {
         const value = this.read<unknown>(key, resource);
         if (Array.isArray(value) && value.every(item => typeof item === 'string')) return value;

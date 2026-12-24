@@ -20,13 +20,13 @@ export function checkMarkdownPreview(md: any, server?: string) {
         if (server) {
             assert.ok(html.includes('src="' + server + '/svg/'), open + '\n' + html);
         } else {
-            assert.ok(html.includes('puml.server') && html.includes('A -&gt; B: Hello') && !html.includes('<img'),
+            assert.ok(html.includes('puml.server.url') && html.includes('A -&gt; B: Hello') && !html.includes('<img'),
                 open + '\n' + html);
         }
     }
     for (const open of unrelated) {
         const html = md.render(block(open));
-        assert.ok(!html.includes('<img') && !html.includes('puml.server'), open + '\n' + html);
+        assert.ok(!html.includes('<img') && !html.includes('puml.server.url'), open + '\n' + html);
     }
 }
 

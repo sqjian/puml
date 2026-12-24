@@ -4,7 +4,7 @@
 
 - Removed the deprecated document formatter. If you selected `sqjian.puml` as your default formatter, clear that setting or choose another provider.
 - **Breaking change.** Settings and commands now use `puml.*`. Update user, workspace and folder settings, keybindings and command integrations using the [2.x migration guide](MIGRATION.md). The extension ignores old keys and leaves your files untouched.
-- Grouped settings under `native`, `export`, `preview`, `url` and `diagnostics`. Use `native` or `server` for rendering and `markdown` or `plain` for URL output. Plain output contains one URL per line. The URL format setting now includes PDF.
+- Grouped settings under `native`, `server`, `export`, `preview`, `url` and `diagnostics`. Use `native` or `server` for rendering and `markdown` or `plain` for URL output. Plain output contains one URL per line. The URL format setting now includes PDF.
 - Resolved Markdown servers and relative include paths per workspace folder. Toggling `puml.diagnostics.warnOnUnnamedDiagram` now updates open diagrams immediately.
 - Fixed native export concurrency when the first workspace folder uses a server.
 - Changed `puml.export.fileExtensions` to an array. Use `[]` to skip folder scans or `[".*"]` for the previous `**/*.*` pattern. Selecting a file explicitly still works.

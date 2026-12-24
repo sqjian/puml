@@ -14,10 +14,13 @@ class Config extends ConfigReader {
         return this.choice('render', ['native', 'server'], uri);
     }
 
-    server(uri: vscode.Uri): string {
-        const url = this.read<string>('server', uri);
-        return typeof url === 'string' ? url.trim().replace(/\/+$/, '') : '';
-    }
+    readonly server = {
+        url: (uri: vscode.Uri): string => {
+            const url = this.read<string>('server.url', uri);
+            return typeof url === 'string' ? url.trim().replace(/\/+$/, '') : '';
+        },
+        concurrency: () => this.positiveInteger('server.concurrency'),
+    };
 
     diagramsRoot(uri: vscode.Uri): vscode.Uri {
         const folder = uri && vscode.workspace.getWorkspaceFolder(uri);
@@ -29,6 +32,7 @@ class Config extends ConfigReader {
     }
 
     readonly native = {
+        concurrency: (uri: vscode.Uri) => this.positiveInteger('native.concurrency', uri),
         executable: (uri: vscode.Uri): string => {
             const bin = this.text('native.executable', uri).trim();
             if (!bin) return process.platform === 'win32' ? 'plantuml.exe' : 'plantuml';
@@ -56,11 +60,6 @@ class Config extends ConfigReader {
         },
         subfolder: (uri: vscode.Uri) => this.read<boolean>('export.subfolder', uri),
         includeFolderHierarchy: (uri: vscode.Uri) => this.read<boolean>('export.includeFolderHierarchy', uri),
-        concurrency: (uri: vscode.Uri): number => {
-            const count = this.read<number>('export.concurrency', uri);
-            if (!Number.isInteger(count) || count < 1) throw new ConfigurationError(localize(66));
-            return count;
-        },
         mapFile: (uri: vscode.Uri) => this.read<boolean>('export.mapFile', uri),
     };
 

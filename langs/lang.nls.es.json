@@ -52,7 +52,7 @@
   "Scroll del Mouse",
   "Fijar al borde",
   "Desplazar todo lo posible hacia abajo/derecha/arriba/izquierda, la vista previa se fijará a ese borde",
-  "Indique la URL HTTP o HTTPS de un servidor PlantUML en puml.server.",
+  "Indique la URL HTTP o HTTPS de un servidor PlantUML en puml.server.url.",
   "PlantUML no generó ninguna salida en formato {0}.",
   "Proceso de copiar...",
   "Copiado al portapapeles",
@@ -65,6 +65,6 @@
   "Página siguiente",
   "Cerrar",
   "Asigne a {0} una lista de cadenas.",
-  "Asigne a puml.export.concurrency un entero positivo.",
+  "Asigne a {0} un entero positivo.",
   "Asigne a {0} una cadena de texto."
 ]

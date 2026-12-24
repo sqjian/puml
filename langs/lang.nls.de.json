@@ -52,7 +52,7 @@
 	"Mouse scroll",
 	"Snap to border",
 	"Scroll to most bottom/right/top/left, preview will snap to that border",
-	"Geben Sie unter puml.server die HTTP- oder HTTPS-URL eines PlantUML-Servers an.",
+	"Geben Sie unter puml.server.url die HTTP- oder HTTPS-URL eines PlantUML-Servers an.",
 	"PlantUML hat keine Ausgabe im Format {0} erzeugt.",
 	"Kopieren...",
 	"In die Zwischenablage kopiert",
@@ -65,6 +65,6 @@
 	"Nächste Seite",
 	"Schließen",
 	"Geben Sie für {0} ein Array von Zeichenfolgen an.",
-	"Geben Sie für puml.export.concurrency eine positive ganze Zahl an.",
+	"Geben Sie für {0} eine positive ganze Zahl an.",
 	"Geben Sie für {0} eine Zeichenfolge an."
 ]

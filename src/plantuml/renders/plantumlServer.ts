@@ -19,7 +19,7 @@ class PlantumlServer implements IRender {
     }
 
     render(diagram: Diagram, format: string, savePath: string, source = new DiagramSource(diagram)): RenderTask {
-        const server = config.server(diagram.parentUri);
+        const server = config.server.url(diagram.parentUri);
         const controller = new AbortController();
         const cancel = () => controller.abort();
         const pages = Array.from({ length: diagram.pageCount }, async (_, index) => {

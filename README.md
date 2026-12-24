@@ -10,7 +10,7 @@ Preview and export PlantUML diagrams in VS Code with a local native executable o
 
 **Update your settings and custom keybindings.** Version 3.0 reads only `puml.*` settings and registers only `puml.*` commands. It leaves your files untouched. See the [migration guide and complete mapping](MIGRATION.md) for the 19 settings and seven commands.
 
-- If you used a server, set both `"puml.render": "server"` and `puml.server`. With only old settings, editor preview and export use the default local executable.
+- If you used a server, set both `"puml.render": "server"` and `puml.server.url`. With only old settings, editor preview and export use the default local executable.
 - Move a custom executable path to `puml.native.executable` and its arguments to `puml.native.args`.
 - Use an array such as `[".puml", ".plantuml"]` in `puml.export.fileExtensions`.
 - Keep your existing diagram files, Markdown fences and `[plantuml]` editor settings.
@@ -127,7 +127,7 @@ Export diagram:
 
 ## Generate URLs
 
-Use `puml.urlCurrent` for the diagram at the cursor or `puml.urlDocument` for every diagram in the file. Both commands use `puml.server` and write the result to the **puml** output channel. Set `puml.url.result` to `plain` for one URL per line or keep `markdown` for image links.
+Use `puml.urlCurrent` for the diagram at the cursor or `puml.urlDocument` for every diagram in the file. Both commands use `puml.server.url` and write the result to the **puml** output channel. Set `puml.url.result` to `plain` for one URL per line or keep `markdown` for image links.
 
 ![url demo](images/url_demo.gif)
 
@@ -175,13 +175,14 @@ Press `Ctrl+Shift+O` to list all diagrams in the file. You can name the diagram 
 
 | Feature | `native` | `server` |
 | --- | --- | --- |
-| Diagram preview and export | Local executable | HTTP requests to `puml.server` |
+| Diagram preview and export | Local executable | HTTP requests to `puml.server.url` |
+| `puml.server.concurrency` | `8` | Maximum active HTTP requests per server address across previews and exports. Set this in user settings. |
 | Completion | Executable keywords plus built-in words, with built-in words available if the command fails | Built-in words |
 | Extract source from PNG | Local executable | Local executable, only when requested |
 
 Native supports multi-page diagrams, image maps and local `!include` files. HTML export embeds a rendered SVG image in a standalone page. Available formats depend on the installed executable and the diagram type.
 
-Markdown integration and diagram URL generation use `puml.server` independently of the preview and export mode.
+Markdown integration and diagram URL generation use `puml.server.url` independently of the preview and export mode.
 
 ## Configure PlantUML Server
 
@@ -189,7 +190,7 @@ Use a server you trust with your diagrams and included files. To test with a loc
 
 ```json
 {
-  "puml.server": "http://localhost:8080",
+  "puml.server.url": "http://localhost:8080",
   "puml.render": "server"
 }
 ```
@@ -222,7 +223,7 @@ Bob -> Alice: Hello
 ~~~
 ````
 
-**Markdown preview uses `puml.server` even when `puml.render` is `native`.** The server receives diagram content, including expanded local includes. Leave the server unset to keep diagrams local. With no usable server or in Restricted Mode, the preview displays escaped source.
+**Markdown preview uses `puml.server.url` even when `puml.render` is `native`.** The server receives diagram content, including expanded local includes. Leave the server unset to keep diagrams local. With no usable server or in Restricted Mode, the preview displays escaped source.
 
 For editor preview with **Alt+D** or the export commands, include `@startuml` and `@enduml` and place the cursor inside the diagram. These commands use `puml.render`.
 
@@ -233,7 +234,7 @@ Search for `@ext:sqjian.puml` in Settings. Paths and export options can vary by 
 | Setting | Default | Behavior |
 | --- | --- | --- |
 | `puml.render` | `"native"` | Use `native` or `server` for editor preview and export. |
-| `puml.server` | `""` | HTTP or HTTPS base URL for server rendering, Markdown preview and URL generation. |
+| `puml.server.url` | `""` | HTTP or HTTPS base URL for server rendering, Markdown preview and URL generation. |
 | `puml.diagramsRoot` | `""` | Source directory relative to the workspace folder. |
 | `puml.includePaths` | `[]` | Additional include directories in search order. |
 | `puml.native.executable` | `""` | Executable name or path. A blank value searches `PATH`. |
@@ -243,7 +244,7 @@ Search for `@ext:sqjian.puml` in Settings. Paths and export options can vary by 
 | `puml.export.fileExtensions` | `[".puml", ".plantuml", ".pu", ".wsd", ".iuml"]` | File extensions to scan during folder exports. |
 | `puml.export.subfolder` | `true` | Create a directory named after each source file. |
 | `puml.export.includeFolderHierarchy` | `true` | Preserve the source directory hierarchy. |
-| `puml.export.concurrency` | `3` | Maximum number of concurrent native diagram exports. Use a positive integer. |
+| `puml.native.concurrency` | `3` | Maximum number of concurrent native diagram exports. Use a positive integer. |
 | `puml.export.mapFile` | `false` | Export a clickable image map (`.cmapx`). |
 | `puml.preview.autoUpdate` | `true` | Refresh when the diagram changes. |
 | `puml.preview.snapIndicators` | `false` | Show edge indicators when snapping. |

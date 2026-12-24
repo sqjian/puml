@@ -4,11 +4,13 @@
 
 升级 `sqjian.puml` 后，请将设置和自定义快捷键迁移到 `puml.*`。3.0 忽略旧键，不注册旧命令，也不会改写用户文件。部分配置改了层级、拼写或数据类型，不能只替换前缀。
 
-**使用服务器的用户请先迁移 `puml.render` 和 `puml.server`。** 仅保留旧设置时，编辑器预览和导出默认在本机查找 `plantuml`，Markdown 预览会显示源码。
+**使用服务器的用户请先迁移 `puml.render` 和 `puml.server.url`。** 仅保留旧设置时，编辑器预览和导出默认在本机查找 `plantuml`，Markdown 预览会显示源码。
 
 已有的 `.puml`、`.plantuml`、`.pu`、`.wsd` 和 `.iuml` 文件无需重命名。保留 `[plantuml]`、`editorLangId == plantuml`、Markdown 围栏及图表中的 `@startuml` 和 `@enduml`。
 
 3.0 已移除内置格式化器。若在 `[plantuml]` 中把 `editor.defaultFormatter` 设为 `sqjian.puml`，请删除这项设置或改选其他格式化器。
+
+若使用过 3.0 开发版，请把 `puml.server` 改为 `puml.server.url`，把 `puml.export.concurrency` 改为 `puml.native.concurrency`。旧键不再生效。
 
 ## Workflow
 
@@ -22,7 +24,8 @@
 | 2.x | 3.0 | 迁移说明 |
 | --- | --- | --- |
 | `plantuml.render` | `puml.render` | `Native` → `native`，`PlantUMLServer` → `server` |
-| `plantuml.server` | `puml.server` | 保留可信的 HTTP 或 HTTPS 地址 |
+| `plantuml.server` | `puml.server.url` | 保留可信的 HTTP 或 HTTPS 地址 |
+| 新增 | `puml.server.concurrency` | 每个服务器地址共享的并发请求上限，默认 8，仅用户设置，正整数 |
 | `plantuml.diagramsRoot` | `puml.diagramsRoot` | 相对于工作区文件夹的图表目录 |
 | `plantuml.includepaths` | `puml.includePaths` | 保留路径数组和顺序 |
 | `plantuml.bin` | `puml.native.executable` | 留空时从 `PATH` 查找 `plantuml`，Windows 上查找 `plantuml.exe` |
@@ -32,7 +35,7 @@
 | `plantuml.fileExtensions` | `puml.export.fileExtensions` | 将逗号分隔的字符串转为数组，见下文 |
 | `plantuml.exportSubFolder` | `puml.export.subfolder` | 是否为每个源文件创建同名子目录 |
 | `plantuml.exportIncludeFolderHeirarchy` | `puml.export.includeFolderHierarchy` | 保留原布尔值，注意 `Hierarchy` 的拼写 |
-| `plantuml.exportConcurrency` | `puml.export.concurrency` | 本地并发导出数，必须为正整数 |
+| `plantuml.exportConcurrency` | `puml.native.concurrency` | 本地并发导出数，必须为正整数 |
 | `plantuml.exportMapFile` | `puml.export.mapFile` | 是否导出 `.cmapx` 文件 |
 | `plantuml.previewAutoUpdate` | `puml.preview.autoUpdate` | 是否自动刷新 |
 | `plantuml.previewSnapIndicators` | `puml.preview.snapIndicators` | 是否显示吸附提示 |
@@ -73,7 +76,7 @@
 ```json
 {
   "puml.render": "server",
-  "puml.server": "http://localhost:8080/plantuml",
+  "puml.server.url": "http://localhost:8080/plantuml",
   "puml.export.fileExtensions": [".puml", ".plantuml", ".java"],
   "puml.export.includeFolderHierarchy": false,
   "puml.url.result": "plain"
@@ -107,7 +110,7 @@
 ## Verification
 
 - 在 VS Code 设置中搜索 `@ext:sqjian.puml`，确认当前文件夹的渲染方式和路径。在同一工作区分别打开 `.puml` 和 `.plantuml` 文件，按 **Alt+D** 预览并导出。
-- Markdown 的 `puml` 和 `plantuml` 代码块都支持高亮。编辑器预览和导出需要 `@startuml` 与 `@enduml`。Markdown 内置预览会独立使用 `puml.server`，即使 `puml.render` 为 `native`，图表及展开的引用内容也会发给该服务器。希望图表仅保留在本地时，请将服务器地址留空。
+- Markdown 的 `puml` 和 `plantuml` 代码块都支持高亮。编辑器预览和导出需要 `@startuml` 与 `@enduml`。Markdown 内置预览会独立使用 `puml.server.url`，即使 `puml.render` 为 `native`，图表及展开的引用内容也会发给该服务器。希望图表仅保留在本地时，请将服务器地址留空。
 - 在受限模式下应能编辑，预览、导出、外部进程和本地引用读取保持禁用。若同时启用原版扩展，快捷键、语言服务和 Markdown 处理仍可能重叠。
 
 ## Rollback

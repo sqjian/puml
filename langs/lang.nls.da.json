@@ -52,7 +52,7 @@
 	"Rul på mus",
 	"Fastgør til kant",
 	"Rul helt til bunden/højre/top/venstre, preview vil fastgøres til den kant",
-	"Angiv HTTP- eller HTTPS-adressen på en PlantUML-server i puml.server.",
+	"Angiv HTTP- eller HTTPS-adressen på en PlantUML-server i puml.server.url.",
 	"PlantUML gav intet output i formatet {0}.",
 	"Kopierer...",
 	"Kopieret til udklipsholder",
@@ -65,6 +65,6 @@
 	"Næste side",
 	"Luk",
 	"Angiv en liste over strenge i {0}.",
-	"Angiv et positivt heltal i puml.export.concurrency.",
+	"Angiv et positivt heltal i {0}.",
 	"Angiv en tekststreng i {0}."
 ]

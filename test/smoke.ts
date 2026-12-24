@@ -31,7 +31,7 @@ async function checkMigration() {
     const folders = new Map(vscode.workspace.workspaceFolders.map(folder => [folder.name, folder.uri]));
     const legacy = vscode.workspace.getConfiguration('puml', folders.get('legacy'));
     assert.strictEqual(legacy.get('render'), 'native');
-    assert.strictEqual(legacy.get('server'), '');
+    assert.strictEqual(legacy.get('server.url'), '');
     assert.strictEqual(legacy.get('native.executable'), '');
     assert.deepStrictEqual(legacy.get('native.args'), []);
     await vscode.commands.executeCommand('puml.exportWorkspace');
@@ -121,7 +121,7 @@ export async function run() {
     } else if (scenario === 'markdown') {
         const document = await showMarkdownPreview();
         await waitFor(() => ext.isActive, 'Markdown did not activate the extension');
-        const server = vscode.workspace.getConfiguration('puml', null).get<string>('server');
+        const server = vscode.workspace.getConfiguration('puml', null).get<string>('server.url');
         assert.ok(server);
         checkMarkdownPreview(ext.exports.extendMarkdownIt(require('markdown-it')()), server);
         await checkMarkdownHighlighting();

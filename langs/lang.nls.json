@@ -52,7 +52,7 @@
 	"Mouse scroll",
 	"Snap to border",
 	"Scroll to most bottom/right/top/left, preview will snap to that border",
-	"Set puml.server to the HTTP or HTTPS URL of a PlantUML server.",
+	"Set puml.server.url to the HTTP or HTTPS URL of a PlantUML server.",
 	"PlantUML returned no output for format {0}.",
 	"Copying...",
 	"Copied to clipboard",
@@ -65,6 +65,6 @@
 	"Next page",
 	"Close",
 	"Set {0} to an array of strings.",
-	"Set puml.export.concurrency to a positive integer.",
+	"Set {0} to a positive integer.",
 	"Set {0} to a string."
 ]

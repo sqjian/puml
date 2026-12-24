@@ -21,7 +21,7 @@ export function makeDiagramUrl(diagram: Diagram, format: string, bar: vscode.Sta
         bar.text = localize(16, diagram.name);
     }
     requireRenderAccess(diagram.parentUri);
-    const server = config.server(diagram.parentUri);
+    const server = config.server.url(diagram.parentUri);
     const source = new DiagramSource(diagram);
     return {
         name: diagram.name,

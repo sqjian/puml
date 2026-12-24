@@ -164,16 +164,24 @@ suite('PlantUML renderers', () => {
         assert.deepStrictEqual(JSON.parse(metadata).args, ['-config', 'file with spaces', '-metadata', image.fsPath]);
     });
 
+    test('validates server concurrency independently of URL generation and native jobs', () => {
+        settings['server.concurrency'] = 0;
+        settings['server.url'] = ' http://localhost:8080/puml/ ';
+        assert.strictEqual(config.server.url(diagram.parentUri), 'http://localhost:8080/puml');
+        assert.strictEqual(config.native.concurrency(diagram.parentUri), 3);
+        assert.throws(() => config.server.concurrency(), /puml\.server\.concurrency/);
+    });
+
     test('rejects invalid concurrency before starting a native export', async () => {
         for (const value of [1.5, 0, -3, '2', null]) {
-            settings['export.concurrency'] = value;
-            await assert.rejects(exportDiagrams([diagram], 'svg', undefined), /puml\.export\.concurrency/);
+            settings['native.concurrency'] = value;
+            await assert.rejects(exportDiagrams([diagram], 'svg', undefined), /puml\.native\.concurrency/);
         }
         assert.deepStrictEqual(fs.readdirSync(dir), []);
     });
 
     test('returns every diagram in order with concurrent exports', async () => {
-        settings['export.concurrency'] = 2;
+        settings['native.concurrency'] = 2;
         settings['export.subfolder'] = false;
         const diagrams = ['First', 'Second', 'Third'].map(name => {
             const item = new Diagram('@startuml ' + name + '\nA -> B\n@enduml');
@@ -203,7 +211,7 @@ suite('PlantUML renderers', () => {
         try {
             const address = server.address();
             assert.ok(typeof address === 'object' && address);
-            settings.server = 'http://127.0.0.1:' + address.port;
+            settings['server.url'] = 'http://127.0.0.1:' + address.port;
             const task = exportDiagram(diagram, 'svg', '', undefined);
             await received;
             task.cancel();
@@ -229,7 +237,7 @@ suite('PlantUML renderers', () => {
         try {
             const address = server.address();
             assert.ok(typeof address === 'object' && address);
-            settings.server = 'http://127.0.0.1:' + address.port;
+            settings['server.url'] = 'http://127.0.0.1:' + address.port;
             const preview = await exportDiagram(diagram, 'svg', '', undefined).promise;
             assert.deepStrictEqual(preview.map(buf => buf.toString()), ['<svg/>', '<map/>']);
             const file = path.join(dir, 'server.svg');
@@ -256,7 +264,7 @@ suite('PlantUML renderers', () => {
         try {
             const address = server.address();
             assert.ok(typeof address === 'object' && address);
-            settings.server = 'http://127.0.0.1:' + address.port + '/plantuml';
+            settings['server.url'] = 'http://127.0.0.1:' + address.port + '/plantuml';
             const file = path.join(dir, 'diagram.svg');
             await assert.rejects(exportDiagram(diagram, 'svg', file, undefined).promise);
             assert.deepStrictEqual(methods, ['POST']);

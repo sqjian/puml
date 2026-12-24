@@ -9,11 +9,11 @@ suite('puml public interface', () => {
 
     test('exposes only the grouped settings, with the correct scopes and defaults', () => {
         const scopes = {
-            'machine-overridable': ['render', 'server', 'native.executable', 'export.concurrency'],
+            'machine-overridable': ['render', 'server.url', 'native.executable', 'native.concurrency'],
             resource: ['diagramsRoot', 'includePaths', 'native.args', 'export.format', 'export.outDir',
                 'export.fileExtensions', 'export.subfolder', 'export.includeFolderHierarchy',
                 'export.mapFile', 'diagnostics.warnOnUnnamedDiagram'],
-            application: ['preview.autoUpdate', 'preview.snapIndicators', 'preview.swapMouseButtons',
+            application: ['server.concurrency', 'preview.autoUpdate', 'preview.snapIndicators', 'preview.swapMouseButtons',
                 'url.format', 'url.result'],
         };
         const keys = Object.values(scopes).flat().map(key => 'puml.' + key);
@@ -27,12 +27,15 @@ suite('puml public interface', () => {
             }
         }
         assert.strictEqual(settings.get('render'), 'native');
+        assert.strictEqual(settings.get('server.url'), '');
+        assert.strictEqual(settings.get('native.concurrency'), 3);
+        assert.strictEqual(settings.get('server.concurrency'), 8);
         assert.strictEqual(settings.get('url.result'), 'markdown');
         assert.deepStrictEqual(settings.get('export.fileExtensions'), ['.puml', '.plantuml', '.pu', '.wsd', '.iuml']);
         assert.deepStrictEqual(properties['puml.url.result'].enum, ['markdown', 'plain']);
         assert.ok(properties['puml.url.format'].enum.includes('pdf'));
         assert.deepStrictEqual([...capabilities.untrustedWorkspaces.restrictedConfigurations].sort(),
-            ['puml.includePaths', 'puml.native.args', 'puml.native.executable', 'puml.server']);
+            ['puml.includePaths', 'puml.native.args', 'puml.native.executable', 'puml.server.url']);
     });
 
     test('registers seven puml commands and routes every menu and shortcut to them', async () => {
