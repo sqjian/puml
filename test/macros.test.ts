@@ -2,9 +2,33 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 
 import { getDocUri, activate } from './helper';
+import { macrosOf, macroCallOf } from '../src/plantuml/intellisense/macros';
+import { Diagram } from '../src/plantuml/diagram/diagram';
 
 suite("Macros Tests", () => {
     const docUri = getDocUri('macros.puml');
+
+    test('handles incomplete declarations and keeps quoted commas inside a single parameter', () => {
+        const diagram = new Diagram([
+            '!define paint(backgroundColor, titleColor, )',
+            '!definelong legend(label="one, \\"two\\"", color="red")',
+            '!define legend(label)',
+            '!define editing(name="unfinished',
+            '!define empty()',
+        ].join('\n'));
+        const definitions = macrosOf(diagram, new vscode.Position(0, 0));
+        assert.deepStrictEqual(definitions.map(m => m.name), ['paint', 'legend', 'editing', 'empty']);
+        assert.deepStrictEqual(definitions[1].getSignatures(), [['label'], ['label="one, \\"two\\""', 'color="red"']]);
+        assert.deepStrictEqual(definitions[3].getSignatures(), [[]]);
+    });
+
+    test('counts only unquoted separators in calls and ignores definitions', async () => {
+        const doc = await vscode.workspace.openTextDocument({ content: '!define legend(label)\nlegend("a,b", "c,d")' });
+        assert.ok(!macroCallOf(doc.lineAt(0), 16));
+        const call = macroCallOf(doc.lineAt(1), 14);
+        assert.strictEqual(call.availableParameters, 2);
+        assert.strictEqual(call.activeParameter, 1);
+    });
 
     test("Completes macros in puml file", async () => {
         await testCompletion(docUri, new vscode.Position(11, 1), [

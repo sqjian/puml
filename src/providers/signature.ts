@@ -22,6 +22,7 @@ export class Signature extends vscode.Disposable implements vscode.SignatureHelp
     public provideSignatureHelp(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken)
         : vscode.ProviderResult<vscode.SignatureHelp> {
 
+        if (token.isCancellationRequested) return;
         const line = document.lineAt(position.line);
         const macroCallInfo = macroCallOf(line, position.character);
         if (!macroCallInfo) {

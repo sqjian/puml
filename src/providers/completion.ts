@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { languageCompletions } from '../plantuml/intellisense/languageCompletion';
-import { MacroCompletionItems } from '../plantuml/intellisense/macroCompletion';
+import { macroCompletionItems } from '../plantuml/intellisense/macroCompletion';
 import { diagramAt } from '../plantuml/diagram/tools';
-import { VariableCompletionItems } from '../plantuml/intellisense/variableCompletion';
+import { variableCompletionItems } from '../plantuml/intellisense/variableCompletion';
 import { languageId } from '../plantuml/common';
 
 export class Completion extends vscode.Disposable implements vscode.CompletionItemProvider {
@@ -24,17 +24,12 @@ export class Completion extends vscode.Disposable implements vscode.CompletionIt
 
     public async provideCompletionItems(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken)
         : Promise<vscode.CompletionItem[]> {
+        if (token.isCancellationRequested) return [];
+        const language = await languageCompletions(document.uri);
+        if (token.isCancellationRequested) return [];
         const diagram = diagramAt(document, position);
-        const [macros, language] = await Promise.all([
-            MacroCompletionItems(diagram, position, token),
-            languageCompletions(document.uri),
-        ]);
-        const variables = await VariableCompletionItems(diagram, position, token, language.names);
+        const macros = macroCompletionItems(diagram, position);
+        const variables = variableCompletionItems(diagram, position, language.names);
         return [...macros, ...language.items, ...variables];
-    }
-
-    resolveCompletionItem?(item: vscode.CompletionItem, token: vscode.CancellationToken): vscode.ProviderResult<vscode.CompletionItem> {
-        // TODO: add item.documentation
-        return null;
     }
 }

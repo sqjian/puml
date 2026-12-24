@@ -1,108 +1,90 @@
-import * as vscode from 'vscode';
+import type * as vscode from 'vscode';
 import { diagramAt } from '../diagram/tools';
 import { Diagram } from '../diagram/diagram';
 
-const macroDefRegex = /!(?:define|definelong) (\w+)(?:\(((?:,? *(?:\w)+ *(?:= *".+")?)+)\))?/i;
-const macroCallRegex = /(!(?:define|definelong) )?(\w+)\(([\w, "]*)\)?/gi
+const declaration = /!(?:define|definelong)\s+(\w+)(\()?/i;
+
+// Scan once, including during edits where a quote or closing parenthesis is missing.
+function parameters(text: string, start: number, cursor = start) {
+    const values: string[] = [];
+    let quoted = false;
+    let depth = 0;
+    let active = 0;
+    let end = start;
+    for (; end < text.length; end++) {
+        const char = text[end];
+        if (quoted && char === '\\') {
+            if (end + 1 < text.length) end++;
+        } else if (char === '"') {
+            quoted = !quoted;
+        } else if (!quoted) {
+            if (char === '(') depth++;
+            if (char === ')' && depth-- === 0) break;
+            if (char === ',' && !depth) {
+                values.push(text.slice(start, end).trim());
+                start = end + 1;
+                if (end < cursor) active++;
+            }
+        }
+    }
+    const last = text.slice(start, end).trim();
+    if (last || values.length) values.push(last);
+    return { values, active, end };
+}
 
 export function macrosOf(target: vscode.TextDocument | Diagram, position: vscode.Position): MacroDefinition[] {
-    if (!target) return [];
     const diagram = target instanceof Diagram ? target : diagramAt(target, position);
     if (!diagram) return [];
-
-    const definitions = new Map<string, MacroDefinition>();
+    const definitions = new Map<string, string[][]>();
     for (const line of diagram.lines) {
-        const match = macroDefRegex.exec(line);
+        const match = declaration.exec(line);
         if (!match) continue;
         const name = match[1];
-        let definition = definitions.get(name);
-        if (!definition) {
-            definition = new MacroDefinition(name);
-            definitions.set(name, definition);
-        }
-        definition.addSignature(splitParams(match[2]));
+        const args = match[2] && parameters(line, match.index + match[0].length);
+        // Keep incomplete definitions available by name, without inventing a signature.
+        const params = args && args.end < line.length && args.values.every(Boolean) ? args.values : [];
+        const signatures = definitions.get(name);
+        if (signatures) signatures.push(params);
+        else definitions.set(name, [params]);
     }
-    return [...definitions.values()];
+    return Array.from(definitions, ([name, signatures]) => new MacroDefinition(name, signatures));
 }
 
-function splitParams(paramsString: string): string[] {
-    return (paramsString || "")
-        .split(",")
-        .map(p => p.trim())
-        .filter(p => p);
-}
-
-export function macroCallOf(line: vscode.TextLine, position: number): MacroCallInfo {
-    let match: RegExpExecArray;
-
-    macroCallRegex.lastIndex = 0;
-    while (match = macroCallRegex.exec(line.text)) {
-        var start = match.index;
-        var end = match.index + match[0].length;
-
-        if (start <= position && position <= end) {
-            break;
-        }
-    }
-
-    if (!match || match[1]) {
-        return null
-    }
-
-    const macroName = match[2];
-    const availableParameters = match[3].split(",").length;
-    const activeParameter = line.text.substring(start, position).split(",").length - 1;
-
-    return new MacroCallInfo(macroName, availableParameters, activeParameter);
-}
-
-export class MacroCallInfo {
+export interface MacroCallInfo {
     macroName: string;
     availableParameters: number;
     activeParameter: number;
+}
 
-    constructor(macroName: string, availableParameters: number, activeParameter: number) {
-        this.macroName = macroName;
-        this.availableParameters = availableParameters;
-        this.activeParameter = activeParameter;
+export function macroCallOf(line: vscode.TextLine, position: number): MacroCallInfo | undefined {
+    if (declaration.test(line.text)) return;
+    const call = /\b(\w+)\(/g;
+    let match: RegExpExecArray;
+    while ((match = call.exec(line.text)) && match.index <= position) {
+        const { values, active, end } = parameters(line.text, call.lastIndex, position);
+        if (position <= end + 1) {
+            return { macroName: match[1], availableParameters: values.length, activeParameter: active };
+        }
+        call.lastIndex = end + 1;
     }
 }
 
 export class MacroDefinition {
-    private readonly signatures: string[][] = [];
-
-    constructor(readonly name: string) { }
-
-    public addSignature(params: string[]) {
-        this.signatures.push(params);
-        this.signatures.sort((left, right) => left.length - right.length);
+    constructor(readonly name: string, private readonly signatures: string[][]) {
+        signatures.sort((a, b) => a.length - b.length);
     }
 
-    public getSignatures(): readonly string[][] {
+    getSignatures(): readonly string[][] {
         return this.signatures;
     }
 
-    public getDetailLabel(): string {
-        const firstSignature = this.signatures[0];
-
-        const signatureLabel = this.getSignatureLabel(firstSignature);
-
-        let overloadLabel = "";
-        if (this.signatures.length == 2) {
-            overloadLabel = " (+1 overload)";
-        } else if (this.signatures.length > 2) {
-            overloadLabel = ` (+${this.signatures.length - 1} overloads)`;
-        }
-
-        return signatureLabel + overloadLabel;
+    getDetailLabel(): string {
+        const count = this.signatures.length - 1;
+        const suffix = count ? ' (+' + count + ' overload' + (count === 1 ? '' : 's') + ')' : '';
+        return this.getSignatureLabel(this.signatures[0]) + suffix;
     }
 
-    public getSignatureLabel(params: string[]): string {
-        let paramsLabel = "";
-        if (params.length > 0) {
-            paramsLabel = "(" + params.join(", ") + ")";
-        }
-
-        return this.name + paramsLabel;
+    getSignatureLabel(params: string[]): string {
+        return params.length ? this.name + '(' + params.join(', ') + ')' : this.name;
     }
 }
