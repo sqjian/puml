@@ -1,5 +1,10 @@
 # puml Changelog
 
+## puml 3.0.1
+
+- Fixed a delay when zooming with the preview toolbar or clicking the diagram. Each click now takes effect immediately, even when you click several times in quick succession.
+- Reduced drift around the zoom point. Zooming out when a diagram already fits the preview width now keeps your scroll position.
+
 ## puml 3.0.0
 
 - Improved completion on partially typed macros, indexed diagram boundaries per document version and reused include parsing and URL encoding within a render.
