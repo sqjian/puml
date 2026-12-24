@@ -1,8 +1,7 @@
 import { canRender, webLink } from '../access';
 import * as vscode from 'vscode';
 
-import { Diagram } from '../diagram/diagram';
-import { diagramsOf, currentDiagram } from '../diagram';
+import { selectDiagrams } from '../../commands/selection';
 import { config } from '../config';
 import { outputPanel, localize, bar } from '../common';
 import { plantumlServer } from '../renders/plantumlServer';
@@ -26,21 +25,10 @@ export async function makeDocumentUrl(all: boolean) {
         format = await vscode.window.showQuickPick(plantumlServer.formats());
         if (!format) return;
     }
-    let diagrams: Diagram[] = [];
-    if (all) {
-        diagrams = diagramsOf(editor.document);
-        if (!diagrams.length) {
-            vscode.window.showWarningMessage(localize(15));
-            return;
-        }
-    } else {
-        let dg = currentDiagram();
-        if (!dg) {
-            vscode.window.showWarningMessage(localize(3));
-            return;
-        }
-        diagrams.push(dg);
-        editor.selections = [new vscode.Selection(dg.start, dg.end)];
+    const diagrams = selectDiagrams(editor, all);
+    if (!diagrams.length) {
+        void vscode.window.showWarningMessage(localize(all ? 15 : 3));
+        return;
     }
     let results: ReturnType<typeof makeDiagramsUrl>;
     try {

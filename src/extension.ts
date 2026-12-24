@@ -1,30 +1,26 @@
 import * as vscode from 'vscode';
 
 import { Previewer } from './providers/previewer';
-import { Symbol } from "./providers/symboler";
+import { SymbolProvider, symbolSelector } from "./providers/symboler";
 import { Completion } from "./providers/completion";
 import { Signature } from "./providers/signature";
 import { notifyOnNewVersion } from "./plantuml/messages";
-import { outputPanel, bar } from "./plantuml/common";
+import { outputPanel, bar, languageId } from "./plantuml/common";
 
-import { CommandExportCurrent } from './commands/exportCurrent';
-import { CommandExportDocument } from './commands/exportDocument';
-import { CommandExportWorkspace } from './commands/exportWorkspace';
-import { CommandUrlCurrent } from './commands/urlCurrent';
-import { CommandUrlDocument } from './commands/urlDocument';
-import { CommandExtractSource } from './commands/extractSource';
+import { registerCommands } from './commands/register';
 import { plantumlPlugin } from './markdown-it-plantuml/index';
 import { Diagnoser } from './providers/diagnoser';
 
 export function activate(context: vscode.ExtensionContext) {
     const { subscriptions, extension } = context;
-    subscriptions.push(outputPanel, bar);
-    for (const Provider of [
-        CommandExportCurrent, CommandExportDocument, CommandExportWorkspace,
-        CommandUrlCurrent, CommandUrlDocument, CommandExtractSource,
-        Symbol, Completion, Signature, Diagnoser,
-    ]) subscriptions.push(new Provider());
-    subscriptions.push(new Previewer(context.extensionUri));
+    const selector = { scheme: '*', language: languageId };
+    subscriptions.push(
+        outputPanel, bar, registerCommands(),
+        vscode.languages.registerDocumentSymbolProvider(symbolSelector, new SymbolProvider()),
+        vscode.languages.registerCompletionItemProvider(selector, new Completion()),
+        vscode.languages.registerSignatureHelpProvider(selector, new Signature(), '(', ','),
+        new Diagnoser(), new Previewer(context.extensionUri),
+    );
     void notifyOnNewVersion(context.globalState, extension.packageJSON.version).catch(error => outputPanel.appendLine(String(error)));
     return {
         extendMarkdownIt(md: any) {

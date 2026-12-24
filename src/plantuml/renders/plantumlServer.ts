@@ -14,10 +14,6 @@ class PlantumlServer implements IRender {
     private readonly supportsPost = new Map<string, boolean>();
     private readonly requests = new Scheduler();
 
-    limitConcurrency(): boolean {
-        return false;
-    }
-
     formats(): string[] {
         return [...serverFormats];
     }
@@ -52,7 +48,7 @@ class PlantumlServer implements IRender {
                     return data;
                 } catch (error) {
                     if (signal.aborted || this.supportsPost.get(server) ||
-                        !(error instanceof HTTPError) || ![404, 405, 501].some(code => error.isHTTPCode(code))) throw error;
+                        !(error instanceof HTTPError) || ![404, 405, 501].includes(error.code)) throw error;
                     this.supportsPost.set(server, false);
                     return undefined;
                 }

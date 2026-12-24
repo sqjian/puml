@@ -6,7 +6,7 @@ import { localize } from '../common';
 import { DiagramSource } from '../plantumlURL';
 import { Diagram, diagramStartReg } from '../diagram/diagram';
 import { RenderError } from './interfaces';
-import { HTTPErrorType, HTTPError } from './httpErrors';
+import { HTTPError } from './httpErrors';
 
 export async function httpWrapper(method: 'POST' | 'GET', server: string, source: DiagramSource, format: string,
     index: number, savePath: string, signal: AbortSignal): Promise<Buffer> {
@@ -37,9 +37,9 @@ export async function httpWrapper(method: 'POST' | 'GET', server: string, source
                         String(headers['x-plantuml-diagram-description'] || ''), diagram);
                     reject(<RenderError>{ error, out: data });
                 } else {
-                    const error = new Error(response.statusCode + ' ' + response.statusMessage + '\n' +
-                        method + ' ' + url.origin + '/' + format + '/' + index);
-                    reject(new HTTPError(error, HTTPErrorType.ResponeError, response.statusCode));
+                    const message = response.statusCode + ' ' + response.statusMessage + '\n' +
+                        method + ' ' + url.origin + '/' + format + '/' + index;
+                    reject(new HTTPError(message, response.statusCode));
                 }
             });
         });

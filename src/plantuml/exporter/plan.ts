@@ -5,6 +5,7 @@ import { localize } from '../common';
 import { config } from '../config';
 import { diagramsOf } from '../diagram';
 import { Diagram } from '../diagram/diagram';
+import { nativeRender } from '../renders/native';
 import { IRender } from '../renders/interfaces';
 import { addFileIndex, calculateExportPath, parseError } from '../tools';
 import { appliedRender } from './appliedRender';
@@ -81,7 +82,7 @@ export async function planExports(inputs: ExportInput[]): Promise<(ExportJob | E
                 const source = uri.fsPath + ':' + ((diagram.start?.line ?? 0) + 1) + ' (' + diagram.name + ')';
                 try {
                     const renderer = appliedRender(uri);
-                    const limit = renderer.limitConcurrency() ? config.native.concurrency(uri) : undefined;
+                    const limit = renderer === nativeRender ? config.native.concurrency(uri) : undefined;
                     const file = calculateExportPath(diagram, format.split(':')[0]);
                     if (!file) throw new Error(localize(1));
                     const mapFile = config.export.mapFile(uri) ? file.slice(0, -path.extname(file).length) + '.cmapx' : undefined;

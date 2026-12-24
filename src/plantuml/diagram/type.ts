@@ -9,12 +9,10 @@ export enum DiagramType {
 }
 
 export function getType(diagram: Diagram): DiagramType {
-    let lineOne = undefined;
     let lineTwo = undefined;
     let match: RegExpExecArray;
     let type: DiagramType = undefined;
     if (match = diagramStartReg.exec(diagram.lines[0])) {
-        lineOne = diagram.lines[0];
         lineTwo = diagram.lines[1];
         switch (match[1].toLocaleLowerCase()) {
             case "uml":
@@ -36,7 +34,6 @@ export function getType(diagram: Diagram): DiagramType {
                 type = DiagramType.UML;
         }
     } else {
-        lineOne = undefined;
         lineTwo = diagram.lines[0];
     }
     if (type === DiagramType.UML) {

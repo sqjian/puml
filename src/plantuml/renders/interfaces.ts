@@ -41,9 +41,4 @@ export interface IRender {
      * @returns an array of supported formats
      */
     formats(): string[];
-    /**
-     * Indicates the exporter should limt concurrency or not.
-     * @returns boolean
-     */
-    limitConcurrency(): boolean;
 }

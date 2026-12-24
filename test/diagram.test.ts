@@ -1,10 +1,28 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { diagramAt, diagramsOf } from '../src/plantuml/diagram';
+import { getDocUri } from './helper';
+import { selectDiagrams } from '../src/commands/selection';
 
 const open = (content: string, language = 'plantuml') => vscode.workspace.openTextDocument({ language, content });
 
 suite('Diagram lookup', () => {
+    test('selects from the original editor even if focus changed during format selection', async () => {
+        const doc = await open('@startuml First\n@enduml\n@startuml Second\n@enduml');
+        const original = await vscode.window.showTextDocument(doc, vscode.ViewColumn.One);
+        original.selection = new vscode.Selection(2, 0, 2, 0);
+        const other = await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(getDocUri('plantuml.js')), vscode.ViewColumn.Two);
+        try {
+            assert.strictEqual(vscode.window.activeTextEditor.document.uri.toString(), other.document.uri.toString());
+            assert.deepStrictEqual(selectDiagrams(original, false).map(d => d.name), ['Second']);
+            assert.deepStrictEqual(selectDiagrams(original, true).map(d => d.name), ['First', 'Second']);
+            assert.strictEqual(original.selection.end.line, 3);
+            assert.ok(other.selection.isEmpty);
+        } finally {
+            await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+        }
+    });
+
     test('counts all starts including incomplete blocks, and agrees at both ends', async () => {
         const doc = await open("' @startuml\n@startuml Named\n@enduml\n\n@startuml\nA -> B\n@enduml");
         const list = diagramsOf(doc);

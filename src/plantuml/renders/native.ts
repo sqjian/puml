@@ -11,10 +11,6 @@ import { addFileIndex } from '../tools';
 import { runPlantUML } from './processWrapper';
 
 class NativeRender implements IRender {
-    limitConcurrency(): boolean {
-        return true;
-    }
-
     formats(): string[] {
         return [...nativeFormats];
     }

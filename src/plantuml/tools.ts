@@ -6,50 +6,23 @@ import { Diagram } from './diagram/diagram';
 import { config } from './config';
 import { ConfigurationError } from './configReader';
 import { outputPanel } from './common';
-import { HTTPError } from './renders/httpErrors';
 
 export function isSubPath(from: string, to: string): boolean {
     let rel = path.relative(to, from);
     return !(path.isAbsolute(rel) || rel.substr(0, 2) == "..")
 }
 
-export function parseError(error: any): RenderError[] {
-    let nb = Buffer.alloc(0);
-    if (typeof (error) === "string") {
-        return [<RenderError>{ error: error, out: nb }];
-    } else if (error instanceof ConfigurationError) {
-        return [{ error: error.message, out: nb }];
-    } else if (error instanceof Error) {
-        let err = error as TypeError;
-        return [<RenderError>{ error: err.stack, out: nb }];
-    } else if (error instanceof HTTPError) {
-        let err = error.originalError as TypeError;
-        return [<RenderError>{ error: err.stack, out: nb }];
-    } else if (error instanceof Array) {
-        let arr = error as any[];
-        if (!arr || !arr.length) return [];
-        if (instanceOfExportError(arr[0])) return error as RenderError[];
-    } else {
-        return [error as RenderError];
-    }
-    return null;
-    function instanceOfExportError(object: any): object is RenderError {
-        return 'error' in object;
-    }
+export function parseError(error: unknown): RenderError[] {
+    if (Array.isArray(error)) return error.flatMap(parseError);
+    if (error && typeof error === 'object' && 'error' in error && 'out' in error) return [error as RenderError];
+    const message = error instanceof ConfigurationError ? error.message :
+        error instanceof Error ? error.stack || error.message : String(error);
+    return [{ error: message, out: Buffer.alloc(0) }];
 }
 
-export function showMessagePanel(message: any) {
+export function showMessagePanel(message: unknown) {
     outputPanel.clear();
-    let errs: RenderError[];
-    if (typeof (message) === "string") {
-        outputPanel.appendLine(message);
-    } else if (errs = parseError(message)) {
-        for (let e of errs) {
-            outputPanel.appendLine(e.error);
-        }
-    } else {
-        outputPanel.appendLine(new Object(message).toString());
-    }
+    for (const item of parseError(message)) outputPanel.appendLine(item.error);
     outputPanel.show();
 }
 

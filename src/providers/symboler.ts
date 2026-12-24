@@ -1,90 +1,24 @@
 import * as vscode from 'vscode';
-import { diagramsOf } from '../plantuml/diagram'
+import { diagramsOf } from '../plantuml/diagram';
 import { languageId } from '../plantuml/common';
 
-export class Symbol extends vscode.Disposable implements vscode.DocumentSymbolProvider {
-    private _disposables: vscode.Disposable[] = [];
+const embeddedLanguages = [
+    'markdown', 'c', 'csharp', 'cpp', 'clojure', 'coffeescript', 'fsharp', 'go', 'groovy',
+    'java', 'javascript', 'javascriptreact', 'lua', 'objective-c', 'objective-cpp', 'php',
+    'perl', 'perl6', 'python', 'ruby', 'rust', 'swift', 'typescript', 'typescriptreact', 'vb', 'plaintext',
+];
 
-    constructor() {
-        super(() => this.dispose());
-        let sel: vscode.DocumentSelector = [
-            { scheme: '*', language: languageId },
-            { scheme: 'file', language: 'markdown' },
-            { scheme: 'file', language: 'c' },
-            { scheme: 'file', language: 'csharp' },
-            { scheme: 'file', language: 'cpp' },
-            { scheme: 'file', language: 'clojure' },
-            { scheme: 'file', language: 'coffeescript' },
-            { scheme: 'file', language: 'fsharp' },
-            { scheme: 'file', language: 'go' },
-            { scheme: 'file', language: 'groovy' },
-            { scheme: 'file', language: 'java' },
-            { scheme: 'file', language: 'javascript' },
-            { scheme: 'file', language: 'javascriptreact' },
-            { scheme: 'file', language: 'lua' },
-            { scheme: 'file', language: 'objective-c' },
-            { scheme: 'file', language: 'objective-cpp' },
-            { scheme: 'file', language: 'php' },
-            { scheme: 'file', language: 'perl' },
-            { scheme: 'file', language: 'perl6' },
-            { scheme: 'file', language: 'python' },
-            { scheme: 'file', language: 'ruby' },
-            { scheme: 'file', language: 'rust' },
-            { scheme: 'file', language: 'swift' },
-            { scheme: 'file', language: 'typescript' },
-            { scheme: 'file', language: 'typescriptreact' },
-            { scheme: 'file', language: 'vb' },
-            { scheme: 'file', language: 'plaintext' },
-            { scheme: 'untitled', language: 'markdown' },
-            { scheme: 'untitled', language: 'c' },
-            { scheme: 'untitled', language: 'csharp' },
-            { scheme: 'untitled', language: 'cpp' },
-            { scheme: 'untitled', language: 'clojure' },
-            { scheme: 'untitled', language: 'coffeescript' },
-            { scheme: 'untitled', language: 'fsharp' },
-            { scheme: 'untitled', language: 'go' },
-            { scheme: 'untitled', language: 'groovy' },
-            { scheme: 'untitled', language: 'java' },
-            { scheme: 'untitled', language: 'javascript' },
-            { scheme: 'untitled', language: 'javascriptreact' },
-            { scheme: 'untitled', language: 'lua' },
-            { scheme: 'untitled', language: 'objective-c' },
-            { scheme: 'untitled', language: 'objective-cpp' },
-            { scheme: 'untitled', language: 'php' },
-            { scheme: 'untitled', language: 'perl' },
-            { scheme: 'untitled', language: 'perl6' },
-            { scheme: 'untitled', language: 'python' },
-            { scheme: 'untitled', language: 'ruby' },
-            { scheme: 'untitled', language: 'rust' },
-            { scheme: 'untitled', language: 'swift' },
-            { scheme: 'untitled', language: 'typescript' },
-            { scheme: 'untitled', language: 'typescriptreact' },
-            { scheme: 'untitled', language: 'vb' },
-            { scheme: 'untitled', language: 'plaintext' },
-        ];
-        this._disposables.push(
-            vscode.languages.registerDocumentSymbolProvider(sel, this)
-        );
-    }
+export const symbolSelector: vscode.DocumentSelector = [
+    { scheme: '*', language: languageId },
+    ...['file', 'untitled'].flatMap(scheme => embeddedLanguages.map(language => ({ scheme, language }))),
+];
 
-    dispose() {
-        this._disposables && this._disposables.length && this._disposables.map(d => d.dispose());
-    }
+export class SymbolProvider implements vscode.DocumentSymbolProvider {
     provideDocumentSymbols(document: vscode.TextDocument, token: vscode.CancellationToken): vscode.SymbolInformation[] {
-        let results: vscode.SymbolInformation[] = [];
-
-        let diagrams = diagramsOf(document);
-        for (let d of diagrams) {
-            const location = new vscode.Location(document.uri, new vscode.Range(d.start, d.end));
-            results.push(
-                new vscode.SymbolInformation(
-                    d.name,
-                    vscode.SymbolKind.Object,
-                    "",
-                    location
-                )
-            );
-        }
-        return results;
+        if (token.isCancellationRequested) return [];
+        return diagramsOf(document).map(diagram => {
+            const location = new vscode.Location(document.uri, new vscode.Range(diagram.start, diagram.end));
+            return new vscode.SymbolInformation(diagram.name, vscode.SymbolKind.Object, '', location);
+        });
     }
 }
