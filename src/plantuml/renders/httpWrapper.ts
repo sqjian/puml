@@ -29,7 +29,8 @@ export async function httpWrapper(method: 'POST' | 'GET', server: string, source
                 const data = Buffer.concat(chunks);
                 const headers = response.headers;
                 if (response.statusCode === 200) {
-                    resolve(data);
+                    if (!data.length && format !== 'map') reject(new Error(localize(54, format)));
+                    else resolve(data);
                 } else if (headers['x-plantuml-diagram-error']) {
                     const error = parsePlantumlError(String(headers['x-plantuml-diagram-error']),
                         Number(headers['x-plantuml-diagram-error-line']),
@@ -63,6 +64,6 @@ function parsePlantumlError(error: string, line: number, description: string, di
     }
     fileLine += blankLineCount;
     let lineContent = diagram.lines[fileLine - 1];
-    fileLine += diagram.start.line;
+    fileLine += diagram.start?.line ?? 0;
     return `${error} (@ Diagram Line ${line}, File Line ${fileLine})\n"${lineContent}"\n${description}\n`;
 }

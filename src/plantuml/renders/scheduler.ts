@@ -1,22 +1,30 @@
 interface Queue {
     active: number;
     limit: number;
-    waiting: Set<() => void>;
+    previews: Set<() => void>;
+    exports: Set<() => void>;
 }
 
-/** Separate extension-host budgets by workspace folder or server address. */
+/** Each key has its own budget. Preview requests go first without interrupting running work. */
 export class Scheduler {
     private readonly queues = new Map<string, Queue>();
 
-    run<T>(key: string, limit: number, work: () => Promise<T>): Promise<T> {
+    run<T>(key: string, limit: number, work: () => Promise<T>, signal?: AbortSignal, preview = false): Promise<T> {
+        if (signal?.aborted) return Promise.reject(new Error('Cancelled'));
         let queue = this.queues.get(key);
         if (!queue) {
-            queue = { active: 0, limit, waiting: new Set() };
+            queue = { active: 0, limit, exports: new Set(), previews: new Set() };
             this.queues.set(key, queue);
         }
         queue.limit = limit;
+        const waiting = preview ? queue.previews : queue.exports;
         return new Promise<T>((resolve, reject) => {
-            queue.waiting.add(async () => {
+            const cancel = () => {
+                waiting.delete(start);
+                reject(new Error('Cancelled'));
+            };
+            const start = async () => {
+                signal?.removeEventListener('abort', cancel);
                 try {
                     resolve(await work());
                 } catch (error) {
@@ -25,15 +33,19 @@ export class Scheduler {
                     queue.active--;
                     this.drain(key, queue);
                 }
-            });
+            };
+            waiting.add(start);
+            signal?.addEventListener('abort', cancel, { once: true });
             this.drain(key, queue);
         });
     }
 
     private drain(key: string, queue: Queue) {
-        while (queue.active < queue.limit && queue.waiting.size) {
-            const start = queue.waiting.values().next().value;
-            queue.waiting.delete(start);
+        while (queue.active < queue.limit) {
+            const waiting = queue.previews.size ? queue.previews : queue.exports;
+            if (!waiting.size) break;
+            const start = waiting.values().next().value;
+            waiting.delete(start);
             queue.active++;
             start();
         }
