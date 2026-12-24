@@ -244,7 +244,7 @@ Search for `@ext:sqjian.puml` in Settings. Paths and export options can vary by 
 | `puml.export.fileExtensions` | `[".puml", ".plantuml", ".pu", ".wsd", ".iuml"]` | File extensions to scan during folder exports. |
 | `puml.export.subfolder` | `true` | Create a directory named after each source file. |
 | `puml.export.includeFolderHierarchy` | `true` | Preserve the source directory hierarchy. |
-| `puml.native.concurrency` | `3` | Maximum number of concurrent native diagram exports. Use a positive integer. |
+| `puml.native.concurrency` | `3` | Maximum simultaneous native diagram exports per workspace folder across files and commands. Use a positive integer. |
 | `puml.export.mapFile` | `false` | Export a clickable image map (`.cmapx`). |
 | `puml.preview.autoUpdate` | `true` | Refresh when the diagram changes. |
 | `puml.preview.snapIndicators` | `false` | Show edge indicators when snapping. |

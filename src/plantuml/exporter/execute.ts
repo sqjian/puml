@@ -1,6 +1,7 @@
 import { promises as fs } from 'fs';
 import * as path from 'path';
-import type { StatusBarItem } from 'vscode';
+import { StatusBarItem, workspace } from 'vscode';
+import { Scheduler } from '../renders/scheduler';
 import { requireRenderAccess } from '../access';
 import { localize } from '../common';
 import { exportDiagram } from './exportDiagram';
@@ -23,32 +24,14 @@ async function render(job: ExportJob, bar?: StatusBarItem): Promise<ExportResult
     }
 }
 
+const nativeExports = new Scheduler();
+
 export async function executeExports(inputs: ExportInput[], bar?: StatusBarItem): Promise<ExportResult[]> {
     const entries = await planExports(inputs);
-    const results: ExportResult[] = [];
-    const native = new Map<string, number[]>();
-    const running: Promise<void>[] = [];
-    async function run(index: number) {
-        const entry = entries[index];
-        results[index] = 'status' in entry ? entry : await render(entry, bar);
-    }
-    for (const [index, entry] of entries.entries()) {
-        if ('status' in entry || !entry.limit) {
-            running.push(run(index));
-        } else {
-            const key = entry.diagram.parentUri.toString();
-            if (!native.has(key)) native.set(key, []);
-            native.get(key).push(index);
-        }
-    }
-    for (const indices of native.values()) {
-        const { limit } = entries[indices[0]] as ExportJob;
-        let next = 0;
-        async function worker() {
-            while (next < indices.length) await run(indices[next++]);
-        }
-        await Promise.all(Array.from({ length: Math.min(indices.length, limit) }, worker));
-    }
-    await Promise.all(running);
-    return results;
+    return Promise.all(entries.map(entry => {
+        if ('status' in entry) return entry;
+        if (!entry.limit) return render(entry, bar);
+        const folder = workspace.getWorkspaceFolder(entry.diagram.parentUri);
+        return nativeExports.run(folder?.uri.toString() ?? '', entry.limit, () => render(entry, bar));
+    }));
 }

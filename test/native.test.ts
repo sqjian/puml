@@ -203,6 +203,36 @@ suite('PlantUML renderers', () => {
         return { uri, format };
     }
 
+    test('shares native slots across files and concurrent commands, including after a failure', async () => {
+        settings['export.subfolder'] = false;
+        const files = Array.from({ length: 9 }, (_, i) => input(i + '.puml', '@startuml D' + i + '\nA -> B\n@enduml'));
+        const renderer = appliedRender(files[0].uri);
+        const render = renderer.render;
+        let active = 0, peak = 0;
+        renderer.render = (item, _format, file) => {
+            peak = Math.max(++active, peak);
+            const promise = new Promise<Buffer[]>((resolve, reject) => setTimeout(() => {
+                active--;
+                if (item.name === 'D2') reject(new Error('fixture failure'));
+                else resolve([Buffer.from(file)]);
+            }, 20));
+            return { processes: [], promise, cancel() {} };
+        };
+        try {
+            for (const limit of [3, 1]) {
+                settings['native.concurrency'] = limit;
+                peak = 0;
+                const batches = await Promise.all([executeExports(files.slice(0, 5)), executeExports(files.slice(5))]);
+                assert.strictEqual(peak, limit);
+                assert.strictEqual(active, 0);
+                assert.strictEqual(batches.flat().filter(result => result.status === 'success').length, 8);
+                assert.strictEqual(batches[0][2].status, 'failed');
+            }
+        } finally {
+            renderer.render = render;
+        }
+    });
+
     test('skips every participant of a page collision and keeps unrelated successes and failures', async () => {
         settings['export.subfolder'] = false;
         const existing = path.join(dir, 'Order-page1.svg');

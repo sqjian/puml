@@ -35,7 +35,7 @@
 | `plantuml.fileExtensions` | `puml.export.fileExtensions` | 将逗号分隔的字符串转为数组，见下文 |
 | `plantuml.exportSubFolder` | `puml.export.subfolder` | 是否为每个源文件创建同名子目录 |
 | `plantuml.exportIncludeFolderHeirarchy` | `puml.export.includeFolderHierarchy` | 保留原布尔值，注意 `Hierarchy` 的拼写 |
-| `plantuml.exportConcurrency` | `puml.native.concurrency` | 本地并发导出数，必须为正整数 |
+| `plantuml.exportConcurrency` | `puml.native.concurrency` | 每个工作区文件夹共享的本地图表并发导出数，默认 3，必须为正整数 |
 | `plantuml.exportMapFile` | `puml.export.mapFile` | 是否导出 `.cmapx` 文件 |
 | `plantuml.previewAutoUpdate` | `puml.preview.autoUpdate` | 是否自动刷新 |
 | `plantuml.previewSnapIndicators` | `puml.preview.snapIndicators` | 是否显示吸附提示 |
