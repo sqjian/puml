@@ -1,51 +1,39 @@
 function addCursorManager(settings) {
-    let imgContainer = document.getElementById('image-container')
-    let decideCursor = (e) => {
-        let leftButton = e.buttons & 1;
-        let rightButton = e.buttons & 2;
-        // console.log("leftButton", leftButton, "rightButton", rightButton);
-        if (!leftButton && !rightButton) {
-            if (settings.swapMouseButtons) {
-                imgContainer.style.cursor = "grab";
-            } else if (e.altKey) {
-                imgContainer.style.cursor = "zoom-out";
-            } else {
-                imgContainer.style.cursor = "zoom-in";
-            }
-            return;
-        }
-        // zoom
-        if (
-            (leftButton && !settings.swapMouseButtons) ||
-            (rightButton && settings.swapMouseButtons)
-        ) {
-            if (e.altKey) {
-                imgContainer.style.cursor = "zoom-out";
-            } else {
-                imgContainer.style.cursor = "zoom-in";
-            }
-            return;
-        }
-        // move
-        if (
-            (leftButton && settings.swapMouseButtons) ||
-            (rightButton && !settings.swapMouseButtons)
-        ) {
-            imgContainer.style.cursor = "grabbing";
+    const imgContainer = document.getElementById('image-container');
+    let buttons = 0;
+    let altKey = false;
+
+    function updateCursor() {
+        const zoomCursor = altKey ? 'zoom-out' : 'zoom-in';
+        const zoomButton = settings.swapMouseButtons ? 2 : 1;
+        const panButton = settings.swapMouseButtons ? 1 : 2;
+        if (buttons & zoomButton) {
+            imgContainer.style.cursor = zoomCursor;
+        } else if (buttons & panButton) {
+            imgContainer.style.cursor = 'grabbing';
         } else {
-            imgContainer.style.cursor = "grab";
+            imgContainer.style.cursor = settings.swapMouseButtons ? 'grab' : zoomCursor;
         }
     }
-    imgContainer.addEventListener("mousedown", e => {
-        // console.log("mousedown", e.button, e.buttons);
-        decideCursor(e);
+
+    function onInput(event) {
+        // Keyboard events don't carry the mouse buttons held during a drag.
+        buttons = event.buttons ?? buttons;
+        altKey = event.altKey;
+        updateCursor();
+    }
+
+    imgContainer.addEventListener('mousedown', onInput);
+    imgContainer.addEventListener('mousemove', onInput);
+    imgContainer.addEventListener('mouseup', onInput);
+    window.addEventListener('keydown', onInput);
+    window.addEventListener('keyup', onInput);
+    window.addEventListener('blur', () => {
+        buttons = 0;
+        altKey = false;
+        updateCursor();
     });
-    imgContainer.addEventListener("mousemove", e => {
-        // console.log("mousemove", e.button, e.buttons);
-        decideCursor(e);
-    });
-    imgContainer.addEventListener("mouseup", e => {
-        // console.log("mousemove", e.button, e.buttons);
-        decideCursor(e);
-    });
-};
+
+    updateCursor();
+    return updateCursor;
+}

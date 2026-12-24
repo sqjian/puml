@@ -22,7 +22,7 @@ window.addEventListener('load', () => {
     switcher = new Switcher();
     addHyperlinkManager(api);
     zoomer = new Zoom(settings);
-    addCursorManager(settings);
+    const updateCursor = addCursorManager(settings);
     addSelectionBox(settings);
     addDrageScroll(settings);
     initializeHelpModal();
@@ -40,6 +40,7 @@ window.addEventListener('load', () => {
             saveStatus();
         }
         Object.assign(settings, data.settings);
+        updateCursor();
         zoomer.mouseZoomButton = settings.swapMouseButtons ? 2 : 0;
         document.getElementById('errtxt').textContent = data.error || '';
         document.getElementById('error-warning').hidden = !data.error;
