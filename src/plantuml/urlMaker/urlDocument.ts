@@ -2,7 +2,7 @@ import { canRender, webLink } from '../access';
 import * as vscode from 'vscode';
 
 import { Diagram } from '../diagram/diagram';
-import { diagramsOf, currentDiagram } from '../diagram/tools';
+import { diagramsOf, currentDiagram } from '../diagram';
 import { config } from '../config';
 import { outputPanel, localize, bar } from '../common';
 import { plantumlServer } from '../renders/plantumlServer';

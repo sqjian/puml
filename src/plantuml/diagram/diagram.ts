@@ -21,38 +21,22 @@ export class Diagram {
     private _type: DiagramType = undefined;
     private _nameRaw: string = undefined;
     private _name: string = undefined;
-    private _index: number = undefined;
     private _pageCount: number = undefined;
     private _contentWithInclude: string = undefined;
 
-    constructor(content: string);
-    constructor(content: string, document: vscode.TextDocument, start: vscode.Position, end: vscode.Position);
-    constructor(content: string, ...para: any[]) {
+    constructor(content: string, document?: vscode.TextDocument, start?: vscode.Position, end?: vscode.Position, readonly index = 0) {
         this.content = content;
-        if (!para || para.length < 3)
-            return;
-        this.document = para[0];
-        this.start = para[1];
-        this.end = para[2];
-        this.parentUri = this.document.uri;
+        if (!document) return;
+        this.document = document;
+        this.start = start;
+        this.end = end;
+        this.parentUri = document.uri;
         this.path = this.document.uri.fsPath;
         this.fileName = path.basename(this.path);
         let i = this.fileName.lastIndexOf(".");
         if (i >= 0) this.fileName = this.fileName.substr(0, i);
         this.dir = path.dirname(this.path);
         if (!path.isAbsolute(this.dir)) this.dir = "";
-    }
-    public get index(): number {
-        if (this._index !== undefined) {
-            return this._index;
-        }
-        this._index = 0;
-        if (this.document && this.start) {
-            for (let i = 0; i < this.start.line; i++) {
-                if (diagramStartReg.test(this.document.lineAt(i).text)) this._index++;
-            }
-        }
-        return this._index;
     }
     public get pageCount(): number {
         if (this._pageCount !== undefined) {
@@ -91,28 +75,14 @@ export class Diagram {
         return true;
     }
     private getTitle() {
-        let RegFName = /@start(\w+)\s+(.+?)\s*$/i;
-        let matches: RegExpMatchArray;;
-        if (matches = this.lines[0].match(RegFName)) {
+        const first = this.content.split(/\r|\n/, 1)[0];
+        const matches = first.match(/@start(\w+)\s+(.+?)\s*$/i);
+        if (matches) {
             this._nameRaw = matches[2];
             this._name = title.Deal(this._nameRaw);
             return;
         }
-        // // don't use title as diagram name, #438, #400, #409
-        // let inlineTitle = /^\s*title\s+(.+?)\s*$/i;
-        // let multLineTitle = /^\s*title\s*$/i;
-        // for (let text of this.lines) {
-        //     if (inlineTitle.test(text)) {
-        //         let matches = text.match(inlineTitle);
-        //         this._titleRaw = matches[1];
-        //     }
-        // }
-        // if (this._titleRaw) {
-        //     this._title = title.Deal(this._titleRaw);
-        //     return
-        // }
         if (this.start && this.end) {
-            // this.title = `${this.fileName}@${this.start.line + 1}-${this.end.line + 1}`;
             if (this.index)
                 this._name = `${this.fileName}-${this.index}`;
             else

@@ -1,5 +1,5 @@
 import type * as vscode from 'vscode';
-import { diagramAt } from '../diagram/tools';
+import { diagramAt } from '../diagram';
 import { Diagram } from '../diagram/diagram';
 
 const declaration = /!(?:define|definelong)\s+(\w+)(\()?/i;

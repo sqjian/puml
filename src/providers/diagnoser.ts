@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { diagramsOf } from '../plantuml/diagram/tools';
+import { diagramsOf } from '../plantuml/diagram';
 import { extensionName, languageId, localize } from '../plantuml/common';
 import { config } from '../plantuml/config';
 

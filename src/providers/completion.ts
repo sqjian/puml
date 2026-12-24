@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { languageCompletions } from '../plantuml/intellisense/languageCompletion';
 import { macroCompletionItems } from '../plantuml/intellisense/macroCompletion';
-import { diagramAt } from '../plantuml/diagram/tools';
+import { diagramAt } from '../plantuml/diagram';
 import { variableCompletionItems } from '../plantuml/intellisense/variableCompletion';
 import { languageId } from '../plantuml/common';
 

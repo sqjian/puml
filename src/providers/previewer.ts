@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { RenderTask } from '../plantuml/renders/interfaces';
 import { Diagram } from '../plantuml/diagram/diagram';
-import { currentDiagram } from '../plantuml/diagram/tools';
+import { currentDiagram, diagramStartAt } from '../plantuml/diagram';
 import { canRender } from '../plantuml/access';
 import { config } from '../plantuml/config';
 import { commandIds, localize } from '../plantuml/common';
@@ -110,8 +110,9 @@ export class Previewer implements vscode.Disposable {
             }),
             vscode.window.onDidChangeTextEditorSelection(e => {
                 if (!config.preview.autoUpdate() || e.textEditor !== vscode.window.activeTextEditor) return;
-                const diagram = currentDiagram();
-                if (diagram && !this.rendered?.isEqual(diagram)) schedule();
+                const { document, selection } = e.textEditor;
+                const start = diagramStartAt(document, selection.anchor.line);
+                if (start !== undefined && (document !== this.rendered?.document || start !== this.rendered.start.line)) schedule();
             }),
         );
     }

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-import { diagramsOf } from '../diagram/tools';
+import { diagramsOf } from '../diagram';
 import { exportDiagrams } from './exportDiagrams';
 
 export interface FileAndFormat {

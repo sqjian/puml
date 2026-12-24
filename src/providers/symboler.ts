@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { diagramsOf } from '../plantuml/diagram/tools'
+import { diagramsOf } from '../plantuml/diagram'
 import { languageId } from '../plantuml/common';
 
 export class Symbol extends vscode.Disposable implements vscode.DocumentSymbolProvider {

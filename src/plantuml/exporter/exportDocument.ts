@@ -4,7 +4,7 @@ import * as path from 'path';
 
 import { appliedRender } from './appliedRender'
 import { Diagram } from '../diagram/diagram';
-import { currentDiagram, diagramsOf } from '../diagram/tools';
+import { currentDiagram, diagramsOf } from '../diagram';
 import { config } from '../config';
 import { localize, bar } from '../common';
 import { showMessagePanel, StopWatch } from '../tools';
