@@ -16,7 +16,6 @@ class Switcher {
     moveTo(page) {
         if (!this.pages.length) return;
         if (this.current) saveStatus();
-        zoomer.animation = undefined;
         this.current = Math.max(1, Math.min(page, this.pages.length));
         const entry = this.pages[this.current - 1];
         this.prev.disabled = this.current === 1;

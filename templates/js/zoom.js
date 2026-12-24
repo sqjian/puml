@@ -11,29 +11,26 @@ class Zoom {
         this.mouseResetZoomButton = 1;
 
         this.status = undefined;
-        let resetZoom = () => {
-            this.reset();
-        }
         let onclick = e => {
             if (!this.status) return;
             if (e.button == this.mouseZoomButton) {
                 let scale = 1 + (e.altKey ? -0.2 : 0.2);
-                this.smoothZoom(this.status.zoom * scale, this.getMousePointer(e.clientX, e.clientY));
+                this.pointZoom(this.status.zoom * scale, this.getMousePointer(e.clientX, e.clientY));
             } else if (e.button == this.mouseResetZoomButton) {
                 if (this.isImageExpanded())
-                    resetZoom();
+                    this.reset();
                 else
-                    this.smoothZoom(100, this.getMousePointer(e.clientX, e.clientY));
+                    this.pointZoom(100, this.getMousePointer(e.clientX, e.clientY));
             }
         }
         addClickEvent(this.imgContainer, onclick);
         document.getElementById("btnZoomIn").addEventListener("click", () => {
             if (!this.status) return;
-            this.smoothZoom(this.status.zoom * 1.2, this.getWindowCenterMousePointer());
+            this.pointZoom(this.status.zoom * 1.2);
         });
         document.getElementById("btnZoomOut").addEventListener("click", () => {
             if (!this.status) return;
-            this.smoothZoom(this.status.zoom / 1.2, this.getWindowCenterMousePointer());
+            this.pointZoom(this.status.zoom / 1.2);
         });
         let btnCopy = document.getElementById("btnCopy");
         btnCopy.addEventListener("click", () => {
@@ -44,10 +41,9 @@ class Zoom {
             });
         });
         document.getElementById("btnZoomToggle").addEventListener("click", () => {
-            if (this.isImageExpanded()) {
-                resetZoom();
-            } else
-                this.smoothZoom(100, this.getWindowCenterMousePointer());
+            if (!this.status) return;
+            if (this.isImageExpanded()) this.reset();
+            else this.pointZoom(100);
         });
         document.body.addEventListener('wheel', e => {
             if (!e.ctrlKey || !this.status || !this.img.naturalWidth) return;
@@ -104,24 +100,6 @@ class Zoom {
             this.snapIndicator.classList.remove('snap-right');
         }
     }
-    smoothZoom(to, mouseAt, callback, ...args) {
-        let winWidth = window.innerWidth;
-        let minWidth = winWidth < this.img.naturalWidth ? winWidth : this.img.naturalWidth;
-        let minZoom = minWidth / this.img.naturalWidth * 100;
-        if (to < minZoom) to = minZoom;
-        let from = this.status.zoom;
-        if (from == to) return;
-        const animation = this.animation = {};
-        const interval = 10;
-        const level = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 10;
-        const delta = (to - from) / level;
-        for (let i = 1; i <= level; i++) {
-            setTimeout(() => {
-                if (this.animation !== animation) return;
-                if (this.pointZoom(from + delta * i, mouseAt) && callback) callback(...args);
-            }, interval * i);
-        }
-    }
     rectZoom(start, end) {
         let winWidth = window.innerWidth;
         let winHeight = window.innerHeight;
@@ -136,14 +114,11 @@ class Zoom {
         this.applyStatus(status);
     }
     pointZoom(zoom, point) {
-        let winWidth = window.innerWidth;
-        let winHeight = window.innerHeight;
-        let minWidth = winWidth < this.img.naturalWidth ? winWidth : this.img.naturalWidth;
-        let minZoom = minWidth / this.img.naturalWidth * 100;
-        const maxZoom = 100;
-
-        if (!point) point = this.getWindowCenterMousePointer();
-        if (this.settings.zoomUpperLimit && zoom > maxZoom) zoom = maxZoom;
+        if (!this.img.naturalWidth) return;
+        const minZoom = Math.min(1, window.innerWidth / this.img.naturalWidth) * 100;
+        if (this.settings.zoomUpperLimit && zoom > 100) zoom = 100;
+        // Zooming out at fit width should not scroll a tall diagram back to the top.
+        if (zoom > 0 && zoom <= minZoom && this.status?.zoom === minZoom) return;
         if (zoom < minZoom + 0.1) {
             // if zoom <= minZoom, reset
             zoom = minZoom;
@@ -158,9 +133,7 @@ class Zoom {
             }
         }
 
-        let status = this.getPointZoomStatus(zoom, point);
-        this.applyStatus(status);
-        return true;
+        this.applyStatus(this.getPointZoomStatus(zoom, point ?? this.getWindowCenterMousePointer()));
     }
     getRectZoomStatus(start, end) {
         let startPoint = this.getMousePointer(start.x, start.y);
@@ -199,8 +172,8 @@ class Zoom {
         status.blankRight = blankRight;
         status.blankBottom = blankBottom;
         status.blankLeft = blankLeft;
-        status.x = Math.floor(imgWidth * point.imageX + status.blankLeft - point.x);
-        status.y = Math.floor(imgHeight * point.imageY + status.blankTop - point.y);
+        status.x = Math.round(imgWidth * point.imageX + status.blankLeft - point.x);
+        status.y = Math.round(imgHeight * point.imageY + status.blankTop - point.y);
         status.zoom = zoom
         return status;
     }
@@ -257,14 +230,12 @@ class Zoom {
         return this.getMousePointer(x, y);
     }
     setToggleIcon() {
-        if (this.img.clientWidth >= this.img.naturalWidth || window.scrollX != 0 || window.scrollY != 0) {
-            this.iconToggle.innerText = "fullscreen_exit";
-        } else {
-            this.iconToggle.innerText = "fullscreen";
-        }
+        const expanded = this.img.clientWidth >= this.img.naturalWidth || window.scrollX !== 0 || window.scrollY !== 0;
+        const icon = expanded ? "fullscreen_exit" : "fullscreen";
+        if (this.iconToggle.textContent !== icon) this.iconToggle.textContent = icon;
     }
     isImageExpanded() {
-        return this.iconToggle.innerText == "fullscreen_exit";
+        return this.iconToggle.textContent === "fullscreen_exit";
     }
     copyImage(img, labels) {
         showTip(labels.copying, -1);
