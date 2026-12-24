@@ -98,6 +98,12 @@ export async function run() {
     assert.ok(ext);
     assert.strictEqual(fs.realpathSync(ext.extensionPath), fs.realpathSync(process.env.EXTENSION_PATH));
     const manifest = ext.packageJSON;
+    assert.ok(!manifest.categories.includes('Formatters'));
+    if (path.resolve(__dirname, '../..') !== ext.extensionPath) {
+        for (const entry of ['providers/formatter.js', 'plantuml/formatRules.js', 'plantuml/formatter']) {
+            assert.ok(!fs.existsSync(path.join(ext.extensionPath, 'out/src', entry)), entry);
+        }
+    }
     assert.strictEqual(manifest.engines.vscode, '^1.74.0');
     assert.strictEqual(manifest.capabilities.virtualWorkspaces.supported, 'limited');
     const shortcut = manifest.contributes.keybindings.find(binding => binding.command === 'puml.preview');
@@ -145,7 +151,7 @@ export async function run() {
             const symbols = await vscode.commands.executeCommand<vscode.DocumentSymbol[]>(
                 'vscode.executeDocumentSymbolProvider', uri);
             assert.ok(symbols.some(symbol => symbol.name === 'macro_tests'));
-            const sample = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, 'format.puml');
+            const sample = vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, 'unnamed.puml');
             fs.writeFileSync(sample.fsPath, '@startuml\n        A -> B\n@enduml');
             await vscode.workspace.openTextDocument(sample);
             await waitFor(() => vscode.languages.getDiagnostics(sample).some(d =>
@@ -153,7 +159,7 @@ export async function run() {
                 'expected a diagnostic for the unnamed diagram');
             const edits = await vscode.commands.executeCommand<vscode.TextEdit[]>(
                 'vscode.executeFormatDocumentProvider', sample, { tabSize: 4, insertSpaces: true });
-            assert.ok(edits.some(edit => edit.range.start.line === 1), 'expected an indentation change');
+            assert.ok(!edits?.length, 'puml no longer provides formatting');
             const md = ext.exports.extendMarkdownIt(require('markdown-it')());
             for (const label of ['plantuml', 'puml']) {
                 const html = md.render('~~~' + label + '\n@startuml\nA -> B: List<Item> & Map\n@enduml\n~~~');

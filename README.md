@@ -19,7 +19,7 @@ Preview and export PlantUML diagrams in VS Code with a local native executable o
 
 - Press **Alt+D** (**Option+D** on macOS) to preview the current diagram. Zoom, pan, navigate pages and refresh automatically as you edit.
 - Export a single diagram, a document, selected files or a workspace. Generate image maps and shareable URLs.
-- Edit diagrams with syntax highlighting, snippets, completions, macro signatures, diagnostics and document symbols. The manual formatter is deprecated.
+- Edit diagrams with syntax highlighting, snippets, completions, macro signatures, diagnostics and document symbols.
 - [Preview diagrams in Markdown](#markdown-integration) and extract the source embedded in PNG files.
 
 ## Supported Formats
@@ -59,7 +59,7 @@ The extension runs the selected command directly. It does not download PlantUML 
 ## Workspace Trust
 
 In Restricted Mode, syntax highlighting, snippets, built-in completions, macro help,
-formatting, diagnostics and symbols remain available. Markdown shows escaped source.
+diagnostics and symbols remain available. Markdown shows escaped source.
 Preview, export, URL generation, image source extraction, local includes and external
 processes are disabled. After granting trust, retry the command or refresh the Markdown
 preview. The extension does not replay blocked actions.
@@ -134,13 +134,6 @@ Use `puml.urlCurrent` for the diagram at the cursor or `puml.urlDocument` for ev
 ## Extract Diagram Source
 
 ![extract demo](images/extract_demo.png)
-
-## About Format
-
-![format demo](images/format_demo.gif "demo")
-
-> PlantUML formatter is disabled (since v2.8.3) if `editor.formatOnSave` is on. 
-Because the formatter is not reliable enough according to user feedbacks.
 
 ## About Snippets
 

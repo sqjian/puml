@@ -8,6 +8,8 @@
 
 已有的 `.puml`、`.plantuml`、`.pu`、`.wsd` 和 `.iuml` 文件无需重命名。保留 `[plantuml]`、`editorLangId == plantuml`、Markdown 围栏及图表中的 `@startuml` 和 `@enduml`。
 
+3.0 已移除内置格式化器。若在 `[plantuml]` 中把 `editor.defaultFormatter` 设为 `sqjian.puml`，请删除这项设置或改选其他格式化器。
+
 ## Workflow
 
 1. 备份当前设置。依次检查用户与远程设置、`.code-workspace` 的 `settings` 及各工作区文件夹的 `.vscode/settings.json`。在原有作用域迁移，尤其不要把项目指定的程序路径或服务器提升为全局设置。
