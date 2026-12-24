@@ -290,8 +290,10 @@ Thanks for your encouragements!
 
 ## Development
 
-Use Node.js 24.5 or later and the pnpm version pinned in `package.json`. Run
-`pnpm install --frozen-lockfile` from the repository root.
+Use Node.js 26 LTS and pnpm 12. CI reads the exact versions from
+`.node-version` and the `packageManager` field in `package.json`.
+From the repository root, run `fnm use` if you use fnm, then
+`pnpm install --frozen-lockfile`.
 
 - `pnpm compile` generates the grammar, validates translations, builds VS Code localization bundles and compiles TypeScript.
 - `pnpm watch` generates the grammar and watches TypeScript files. Run

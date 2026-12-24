@@ -6,6 +6,11 @@ repos:
       - id: mixed-line-ending
         args: [--fix=no]
       - id: check-yaml
+        exclude: '^pnpm-lock\.yaml$'
+      - id: check-yaml
+        name: Check pnpm lockfile
+        files: '^pnpm-lock\.yaml$'
+        args: [--allow-multiple-documents]
       - id: check-json
         exclude: '^\.vscode/|^tsconfig\.json$'
       - id: check-json5

@@ -4,7 +4,7 @@
   "description": "Preview and export PlantUML diagrams with a local native executable or PlantUML Server.",
   "icon": "images/icon.png",
   "version": "3.0.0",
-  "packageManager": "pnpm@11.9.0",
+  "packageManager": "pnpm@12.30.1",
   "publisher": "sqjian",
   "engines": {
     "vscode": "^1.74.0"

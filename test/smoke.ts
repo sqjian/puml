@@ -82,6 +82,8 @@ async function checkMigration() {
     await waitFor(() => Boolean(output()), 'expected a PDF URL in the puml output channel');
     const current = output();
     assert.match(current, /^http:\/\/127\.0\.0\.1:\d+\/custom\/pdf\/[\w-]+$/);
+    // In a background window, the output panel can keep focus even after showTextDocument.
+    await vscode.commands.executeCommand('workbench.action.closePanel');
     await vscode.window.showTextDocument(document);
     await vscode.commands.executeCommand('puml.urlDocument');
     await waitFor(() => output()?.split(/\r?\n/).length === 2, 'expected two plain URLs');
