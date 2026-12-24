@@ -1,5 +1,9 @@
 # puml Changelog
 
+## puml 3.0.2
+
+- When the preview has focus, pressing or releasing Alt (Option on macOS) now switches the zoom cursor immediately, even if the mouse stays still. The cursor resets when the preview loses focus.
+
 ## puml 3.0.1
 
 - Fixed a delay when zooming with the preview toolbar or clicking the diagram. Each click now takes effect immediately, even when you click several times in quick succession.
