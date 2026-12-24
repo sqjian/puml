@@ -1,5 +1,6 @@
 import { IRender, RenderTask } from './interfaces';
 import { Diagram } from '../diagram/diagram';
+import { DiagramSource } from '../plantumlURL';
 import { config, serverFormats } from '../config';
 import { localize } from '../common';
 import { addFileIndex } from '../tools';
@@ -17,7 +18,7 @@ class PlantumlServer implements IRender {
         return [...serverFormats];
     }
 
-    render(diagram: Diagram, format: string, savePath: string): RenderTask {
+    render(diagram: Diagram, format: string, savePath: string, source = new DiagramSource(diagram)): RenderTask {
         const server = config.server(diagram.parentUri);
         const controller = new AbortController();
         const cancel = () => controller.abort();
@@ -25,7 +26,7 @@ class PlantumlServer implements IRender {
             if (!server) throw new Error(localize(53));
             const file = savePath ? addFileIndex(savePath, index, diagram.pageCount) : '';
             const request = (method: 'GET' | 'POST') =>
-                httpWrapper(method, server, diagram, format, index, file, controller.signal);
+                httpWrapper(method, server, source, format, index, file, controller.signal);
             if (this.supportsPost.get(server) === false) return request('GET');
             try {
                 const data = await request('POST');
@@ -45,8 +46,8 @@ class PlantumlServer implements IRender {
         };
     }
 
-    getMapData(diagram: Diagram, savePath: string): RenderTask {
-        return this.render(diagram, 'map', savePath);
+    getMapData(diagram: Diagram, savePath: string, source?: DiagramSource): RenderTask {
+        return this.render(diagram, 'map', savePath, source);
     }
 }
 

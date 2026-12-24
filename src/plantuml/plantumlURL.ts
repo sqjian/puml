@@ -2,22 +2,23 @@
 import * as zlib from 'zlib';
 import { Diagram } from './diagram/diagram';
 
-/**
-* make url for a diagram
-* @param server plantuml server
-* @param diagram diagram to make the URL for
-* @param format render format
-* @return string of URL
-*/
-export function makePlantUmlUrl(server: string, diagram: Diagram, format: string, index: number): string {
-    let components = [server.replace(/^\/|\/$/g, ""), format];
-    // Omit index in URL if possible
-    // Partially compatible with kroki server (#302)
-    if (index !== 0) {
-        components.push(index.toString());
+/** One operation shares its input across pages and maps, including GET retries. */
+export class DiagramSource {
+    private expanded?: string;
+    private encoded?: string;
+
+    constructor(readonly diagram: Diagram) {}
+
+    get content(): string {
+        return this.expanded ??= this.diagram.contentWithInclude;
     }
-    components.push(getDiagramURIComponent(diagram.contentWithInclude));
-    return components.join("/");
+
+    url(server: string, format: string, index: number): string {
+        // Omit page zero for servers such as Kroki.
+        const page = index === 0 ? '' : index + '/';
+        this.encoded ??= getDiagramURIComponent(this.content);
+        return server.replace(/^\/|\/$/g, '') + '/' + format + '/' + page + this.encoded;
+    }
 }
 
 export function getDiagramURIComponent(s: string): string {

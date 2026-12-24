@@ -22,7 +22,6 @@ export class Diagram {
     private _nameRaw: string = undefined;
     private _name: string = undefined;
     private _pageCount: number = undefined;
-    private _contentWithInclude: string = undefined;
 
     constructor(content: string, document?: vscode.TextDocument, start?: vscode.Position, end?: vscode.Position, readonly index = 0) {
         this.content = content;
@@ -52,7 +51,7 @@ export class Diagram {
         return this._pageCount;
     }
     public get type(): DiagramType {
-        return this._type || (this._type = getType(this));
+        return this._type ??= getType(this);
     }
     public get name(): string {
         if (this._name == undefined) this.getTitle()
@@ -66,7 +65,7 @@ export class Diagram {
         return this._lines || (this._lines = this.content.replace(/\r\n|\r/g, "\n").split('\n'));
     }
     public get contentWithInclude(): string {
-        return this._contentWithInclude || (this._contentWithInclude = getContentWithInclude(this));
+        return getContentWithInclude(this);
     }
     isEqual(d: Diagram): boolean {
         if (this.parentUri.toString() !== d.parentUri.toString()) return false;

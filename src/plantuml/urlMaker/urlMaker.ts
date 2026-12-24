@@ -4,7 +4,7 @@ import { requireRenderAccess } from '../access';
 import { Diagram } from '../diagram/diagram';
 import { localize } from '../common';
 import { config } from '../config';
-import { makePlantUmlUrl } from '../plantumlURL';
+import { DiagramSource } from '../plantumlURL';
 
 export interface DiagramURL {
     name: string;
@@ -22,8 +22,9 @@ export function makeDiagramUrl(diagram: Diagram, format: string, bar: vscode.Sta
     }
     requireRenderAccess(diagram.parentUri);
     const server = config.server(diagram.parentUri);
+    const source = new DiagramSource(diagram);
     return {
         name: diagram.name,
-        urls: [...Array(diagram.pageCount).keys()].map(index => makePlantUmlUrl(server, diagram, format, index))
+        urls: Array.from({ length: diagram.pageCount }, (_, i) => source.url(server, format, i))
     };
 }

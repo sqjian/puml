@@ -3,20 +3,21 @@ import * as http from 'http';
 import * as https from 'https';
 import * as fs from 'fs';
 import { localize } from '../common';
-import { makePlantUmlUrl } from '../plantumlURL';
+import { DiagramSource } from '../plantumlURL';
 import { Diagram, diagramStartReg } from '../diagram/diagram';
 import { RenderError } from './interfaces';
 import { HTTPErrorType, HTTPError } from './httpErrors';
 
-export async function httpWrapper(method: 'POST' | 'GET', server: string, diagram: Diagram, format: string,
+export async function httpWrapper(method: 'POST' | 'GET', server: string, source: DiagramSource, format: string,
     index: number, savePath: string, signal: AbortSignal): Promise<Buffer> {
+    const { diagram } = source;
     requireRenderAccess(diagram.parentUri);
     // om80 avoids the pagination bug in PlantUML Server POST requests.
-    const url = new URL(method === 'GET' ? makePlantUmlUrl(server, diagram, format, index)
+    const url = new URL(method === 'GET' ? source.url(server, format, index)
         : [server, format, index, 'om80'].join('/'));
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error(localize(53));
     const transport = url.protocol === 'http:' ? http : https;
-    const input = method === 'POST' ? diagram.contentWithInclude : undefined;
+    const input = method === 'POST' ? source.content : undefined;
     const body = await new Promise<Buffer>((resolve, reject) => {
         const request = transport.request(url, {
             method, signal, headers: { 'Content-Type': 'text/plain; charset=utf-8' },

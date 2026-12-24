@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 
 import { RenderTask, } from '../renders/interfaces';
+import { DiagramSource } from '../plantumlURL';
 import { Diagram } from '../diagram/diagram';
 import { localize } from '../common';
 import { appliedRender } from './appliedRender'
@@ -21,10 +22,11 @@ export function exportDiagram(diagram: Diagram, format: string, savePath: string
         bar.text = localize(7, diagram.name + "." + format.split(":")[0]);
     }
     const renderer = appliedRender(diagram.parentUri);
-    const renderTask = renderer.render(diagram, format, savePath);
+    const source = new DiagramSource(diagram);
+    const renderTask = renderer.render(diagram, format, savePath, source);
     if (!savePath) {
         // when exporting to buffer include map to make links clickable
-        const mapTask = renderer.getMapData(diagram, savePath);
+        const mapTask = renderer.getMapData(diagram, savePath, source);
         // https://github.com/qjebbs/vscode-plantuml/issues/579
         mapTask.promise = mapTask.promise.catch(() => []);
         return combine(renderTask, mapTask);
@@ -38,7 +40,7 @@ export function exportDiagram(diagram: Diagram, format: string, savePath: string
         path.dirname(savePath),
         bsName.substr(0, bsName.length - ext.length) + ".cmapx",
     );
-    const mapTask = renderer.getMapData(diagram, cmapx);
+    const mapTask = renderer.getMapData(diagram, cmapx, source);
     return combine(renderTask, mapTask);
 }
 

@@ -1,4 +1,4 @@
-import * as vscode from 'vscode';
+import type { DiagramSource } from '../plantumlURL';
 import * as child_process from 'child_process';
 
 import { Diagram } from '../diagram/diagram';
@@ -34,8 +34,8 @@ export interface IRender {
      * @param savePath if savePath is given, it exports to a file, or, to Buffer.
      * @returns ExportTask.
      */
-    render(diagram: Diagram, format: string, savePath: string): RenderTask;
-    getMapData(diagram: Diagram, savePath: string): RenderTask;
+    render(diagram: Diagram, format: string, savePath: string, source?: DiagramSource): RenderTask;
+    getMapData(diagram: Diagram, savePath: string, source?: DiagramSource): RenderTask;
     /**
      * formats return an string array of formats that the exporter supports.
      * @returns an array of supported formats

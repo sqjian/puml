@@ -13,47 +13,62 @@ const ENDSUB_TEST_REG = /^\s*!endsub\b/i;
 const START_DIAGRAM_REG = /(^|\r?\n)\s*@start.*\r?\n/i;
 const END_DIAGRAM_REG = /\r?\n\s*@end.*(\r?\n|$)(?!.*\r?\n\s*@end.*(\r?\n|$))/i;
 
-interface FileSubBlocks {
-    [key: string]: string[];
-}
-
-interface DictIncluded {
-    [key: string]: boolean;
-}
-
-let _included: DictIncluded = {};
-let _route: string[] = []
-
 export function getContentWithInclude(diagram: Diagram): string {
     requireRenderAccess(diagram.parentUri);
-    _included = {};
-    if (diagram.parentUri) {
-        _route = [diagram.parentUri.fsPath];
-    } else {
-        _route = [];
+    const included = new Set<string>();
+    const route = diagram.parentUri ? [diagram.parentUri.fsPath] : [];
+    const subBlocks = new Map<string, Map<string, string[]>>();
+
+    function expand(lines: string[], paths: string[]): string {
+        return lines.map(line => {
+            const match = INCLUDE_REG.exec(line);
+            if (!match) return line;
+            const target = match[2].trim();
+            const file = path.isAbsolute(target) ? target : findFile(target, paths);
+            if (!file) return line;
+            const isSub = match[1].toLowerCase() === 'includesub';
+            const sub = match[3];
+            let content: string[];
+            if (isSub) {
+                if (!sub) return line;
+                if (!subBlocks.has(file)) {
+                    if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return line;
+                    subBlocks.set(file, getSubBlocks(file));
+                }
+                content = subBlocks.get(file).get(sub);
+                if (!content) return line;
+            } else {
+                if (included.has(file)) return '';
+                if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return line;
+                included.add(file);
+                content = fs.readFileSync(file, 'utf8').split(/\r\n?|\n/);
+            }
+            const id = isSub ? file + '!' + sub : file;
+            if (isSub && route.includes(id)) throw new Error('Include loop detected!\n' + [...route, id].join('\n'));
+            route.push(id);
+            const result = expand(content, getSearchPaths(vscode.Uri.file(file)));
+            route.pop();
+            return isSub ? result : result.replace(START_DIAGRAM_REG, '$1').replace(END_DIAGRAM_REG, '$1');
+        }).join('\n');
     }
-    return resolveInclude(diagram.lines, getSearchPaths(diagram.parentUri, diagram.dir));
+    return expand(diagram.lines, getSearchPaths(diagram.parentUri, diagram.dir));
 }
 
-function resolveInclude(content: string | string[], searchPaths: string[]): string {
-    let lines = content instanceof Array ? content : content.replace(/\r\n|\r/g, "\n").split('\n');
-    let processedLines = lines.map(line => line.replace(
-        INCLUDE_REG,
-        (match: string, ...args: string[]) => {
-            let Action = args[0].toLowerCase();
-            let target = args[1].trim();
-            let sub = args[2];
-            let file = path.isAbsolute(target) ? target : findFile(target, searchPaths);
-            let result: string;
-            if (Action == "include") {
-                result = getIncludeContent(file);
-            } else {
-                result = getIncludesubContent(file, sub);
-            }
-            return result === undefined ? match : result;
+function getSubBlocks(file: string): Map<string, string[]> {
+    const blocks = new Map<string, string[]>();
+    let current: string[];
+    for (const line of fs.readFileSync(file, 'utf8').split(/\r\n?|\n/)) {
+        const match = STARTSUB_TEST_REG.exec(line);
+        if (match) {
+            current = blocks.get(match[1]) ?? [];
+            blocks.set(match[1], current);
+        } else if (ENDSUB_TEST_REG.test(line)) {
+            current = undefined;
+        } else {
+            current?.push(line);
         }
-    ));
-    return processedLines.join('\n');
+    }
+    return blocks;
 }
 
 // Use the same order and base directory for the native include path and expanded server input.
@@ -81,95 +96,4 @@ function findFile(file: string, searchPaths: string[]): string {
             return found
     }
     return undefined;
-}
-
-function getIncludeContent(file: string): string {
-    if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) return undefined
-    // console.log('Entering:', file);
-    if (_included[file]) {
-        // console.log("Ignore file already included:", file);
-        return "";
-    }
-    _route.push(file);
-    // TODO: read from editor for unsave changes
-    let content = fs.readFileSync(file).toString();
-    _included[file] = true;
-    let result = resolveInclude(content, getSearchPaths(vscode.Uri.file(file)));
-    _route.pop();
-    // console.log('Leaving:', file);
-
-    result = result.replace(START_DIAGRAM_REG, "$1");
-    result = result.replace(END_DIAGRAM_REG, "$1");
-
-    return result;
-}
-
-function getIncludesubContent(file: string, sub: string): string {
-    if (!file || !sub) return undefined
-    let identifier = `${file}!${sub}`;
-    // // Disable sub block duplication check, to keep same behavior with PlantUML project
-    // if (included[file]) {
-    //     // console.log("ignore block already included:", file);
-    //     return "";
-    // }
-    // console.log('Entering:', identifier);
-    let find = findInArray(_route, identifier);
-    if (find >= 0) {
-        throw 'Include loop detected!' + '\n\n' + makeLoopInfo(find);
-    }
-    _route.push(identifier);
-    let result: string = undefined;
-    let blocks = getSubBlocks(file);
-    if (blocks) {
-        // included[identifier] = true;
-        result = resolveInclude(blocks[sub], getSearchPaths(vscode.Uri.file(file)));
-    }
-    _route.pop();
-    // console.log('Leaving:', identifier);
-    return result;
-}
-
-function getSubBlocks(file: string): FileSubBlocks {
-    if (!file) return {};
-    let blocks: FileSubBlocks = {};
-    // TODO: read from editor for unsave changes
-    let lines = fs.readFileSync(file).toString().split('\n');
-    let subName = "";
-    let match: RegExpMatchArray;
-    for (let line of lines) {
-        match = STARTSUB_TEST_REG.exec(line);
-        if (match) {
-            subName = match[1];
-            continue;
-        } else if (ENDSUB_TEST_REG.test(line)) {
-            subName = "";
-            continue;
-        } else {
-            if (subName) {
-                if (!blocks[subName]) blocks[subName] = [];
-                blocks[subName].push(line);
-            }
-        }
-    }
-    return blocks;
-}
-
-function findInArray<T>(arr: T[], find: T): number {
-    for (let i = 0; i < arr.length; i++) {
-        if (arr[i] == find) return i;
-    }
-    return -1;
-}
-
-function makeLoopInfo(loopID: number): string {
-    let lines: string[] = [];
-    for (let i = 0; i < loopID; i++) {
-        lines.push(_route[i]);
-    }
-    lines.push('|-> ' + _route[loopID]);
-    for (let i = loopID + 1; i < _route.length - 1; i++) {
-        lines.push('|   ' + _route[loopID]);
-    }
-    lines.push('|<- ' + _route[_route.length - 1]);
-    return lines.join('\n');
 }
